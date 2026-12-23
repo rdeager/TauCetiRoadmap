@@ -1,42 +1,82 @@
 module
 
 public import Mathlib
+public import TauCeti.Algebra.AlgebraicGroup.Fppf.Quotient.Homogeneous.Scheme.Map
+public import TauCeti.Algebra.AlgebraicGroup.GeneralLinear.Pinning.Basic
+public import TauCeti.Algebra.AlgebraicGroup.Pinning.Basic
 public import TauCeti.Algebra.Coalgebra.Comodule.Abelian
+public import TauCeti.Algebra.Coalgebra.Comodule.Dual
 public import TauCeti.Algebra.Coalgebra.Comodule.EnoughInjectives
 public import TauCeti.Algebra.Coalgebra.Comodule.Induced.Adjunction
-public import TauCeti.Algebra.Coalgebra.Comodule.Induced.Identity
-public import TauCeti.Algebra.Coalgebra.Comodule.Induced.Transitivity
+public import TauCeti.Algebra.Coalgebra.Comodule.ScalarExtension
+public import TauCeti.Algebra.Coalgebra.Comodule.TensorProduct
+public import TauCeti.Algebra.Homology.ModuleCat.FlatCycles
 public import TauCeti.Algebra.Homology.ModuleCat.FlatQuotient
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.FlatBaseChange
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ProjectionFormula
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Quasicoherent
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Separated
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
+public import TauCeti.AlgebraicGeometry.LineBundle.Power
 public import TauCeti.AlgebraicGeometry.NormalCone.Pullback
+public import TauCeti.AlgebraicGeometry.ProjectiveBundle.Projection
+public import TauCeti.AlgebraicGeometry.VectorBundle.InternalHom.Basic
 public import TauCeti.CategoryTheory.Abelian.RightDerived
 public import TauCeti.Data.Nat.Choose.Digits
+public import TauCeti.LinearAlgebra.RootSystem.Component.Basic
+public import TauCeti.LinearAlgebra.RootSystem.Dominance
 public import TauCeti.LinearAlgebra.RootSystem.Inversions.DominantChamber
 public import TauCeti.LinearAlgebra.RootSystem.Inversions.Length
 public import TauCeti.LinearAlgebra.RootSystem.Weyl.Vector
 public import TauCeti.RingTheory.Flat.Extensions
 
 /-!
-# The Borel–Weil–Bott theorem: Layer 0
+# The Borel–Weil–Bott theorem for flag bundles: suggested targets
 
-**This file is not the roadmap and is not exhaustive.** The definitive document is `README.md`.
-The statements here suggest Lean forms for particular milestones. Discharging them finishes neither
-the layer nor the roadmap. Proofs of the longer targets are left as `sorry`. Short ones are given.
+**This file is not the roadmap and is not exhaustive.** The definitive document is `README.md`. The
+statements here suggest Lean forms for particular milestones. Discharging them finishes neither a
+layer nor the roadmap. Proofs of the longer targets are left as `sorry`. Short ones are given.
 
-* §§0.1–0.2 are about higher direct images on a flat cover and along a composite of morphisms.
-* §§0.3–0.5 give the pairing on direct images, the Künneth map and the diagonal of a relative curve.
-  The sheaf of differentials of `p` appears as the conormal sheaf of its diagonal, because
-  `AlgebraicGeometry.Scheme.relativeDifferentials` has an affine base.
-* §0.6 is base change for bounded complexes of flat modules.
-* §0.9 defines `R^i ind` for comodules over flat coalgebras.
-* §§0.11–0.12 are about shifted weights and the binary copairing.
+* Layer 0: direct images on a flat cover and along a composite, pairings, the diagonal of a relative
+  curve, complexes of flat modules, `R^i ind` for comodules over flat coalgebras, weights shifted by
+  `ρ` and the binary copairing. The sheaf of differentials of `p` appears as the conormal sheaf of
+  its diagonal, because `AlgebraicGeometry.Scheme.relativeDifferentials` has an affine base.
+* Layer 1: `ℙ¹`-fibrations and fibre degree, direct images by degree, duality, the map `θ` with its
+  criterion, and the reflection.
+* Layer 2: `R^i ind` against the cohomology of the quotient, and base change.
+* Layer 3: the projection `G/B⁻ ⟶ G/P_α` is a `ℙ¹`-fibration.
+* Layer 4: the numbers `D` and `D⁻`, the shift, Bott's theorem, minimal weights and sharpness.
+* Layer 5: induction in two steps through a parabolic subgroup, and representations of `B⁻` with
+  singular weights.
+* Layer 7: `p`-small weights, the top cohomology, simple induced modules and the decomposition
+  theorem over a local ring.
 
-Linearized modules (§0.7), the quotient `𝒫/H` of a torsor (§0.8) and parabolic subgroups over `ℤ`
-(§0.10) are not prototyped here.
+The statements about a split reductive group concern `𝒫 = G` over a connected affine base. The
+group, its torus and its Borel subgroup come from `TauCeti.Pinning`. The root pairing is a variable,
+tied to the group by `IsNegativeBorel`. Cohomology appears as `R^i ind`, which is the cohomology of
+`G/B⁻` by §2.5. Weights are characters of the torus and are written additively.
+
+An isomorphism in the form `Nonempty (_ ≅ _)` does not record naturality. The roadmap asks for it.
+
+Not prototyped here:
+
+* Linearized modules (§0.7), the quotient `𝒫/H` of a torsor (§0.8), and parabolic subgroups over `ℤ`
+  (§0.10).
+* The normalization of the trace (§1.2), duality in any rank (§1.3), the comparison of `θ` with
+  `Γ^d W ⟶ Sym^d W` (§1.4), and equivariance (§1.5).
+* §§2.1–2.4, the complex of §2.6, and §§2.5–2.6 for a torsor or with coefficients in a sheaf
+  `𝓔(V)`. They need the functor from representations to modules on the base of a torsor, which is
+  AutomorphicBundles §0.4.
+* §3.1, and the line bundles `𝓛(λ)` with their fibre degrees in §3.2. They need the same functor,
+  and the scheme of parabolic subgroups from SchubertGeometry §1.0.
+* Bott's theorem for a torsor over a scheme (§§4.2–4.5 and 5.2), for the same reason, and the scalar
+  between two reduced words (§4.4).
+* The Levi torsor (§5.1), the character formula, complexes and `Ext` (§5.3), and groups that are not
+  split (§5.4). The last needs the scheme of parabolic subgroups and representations of a group
+  scheme over a scheme.
+* Layer 6, which compares with other roadmaps.
+* The canonical map `Δ ⟶ ∇`, the decomposition theorem over a general base, the equivalence and
+  lifting (§7.2), and the description of all lattices (§7.3).
 -/
 
 public section
@@ -50,7 +90,7 @@ universe u v w
 
 set_option linter.unusedSectionVars false
 
-/-! ## Direct images (§§0.1–0.5) -/
+/-! ## Layer 0: direct images (§§0.1–0.5) -/
 
 section FlatCover
 
@@ -246,79 +286,94 @@ theorem exists_residue_sequence (s : Y ⟶ X) (hs : s ≫ p = 𝟙 Y) :
 
 end Diagonal
 
-/-! ## Complexes of flat modules (§0.6) -/
+/-! ### Complexes of flat modules (§0.6) -/
 
 section FlatComplexes
 
+open Limits
+
 variable {R : Type u} [CommRing R]
 
-/-- An extension of flat modules is flat. -/
-theorem flat_of_exact {L M N : Type*} [AddCommGroup L] [Module R L] [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] [Module.Flat R L] [Module.Flat R N] (f : L →ₗ[R] M)
-    (g : M →ₗ[R] N) (hf : Function.Injective f) (hfg : Function.Exact f g)
-    (hg : Function.Surjective g) : Module.Flat R M := by
-  rw [Module.Flat.iff_rTensor_preserves_injective_linearMap]
-  intro A B _ _ _ _ i hi
-  rw [injective_iff_map_eq_zero]
-  intro x hx
-  have h₁ : g.lTensor A x = 0 := by
-    refine (injective_iff_map_eq_zero (i.rTensor N)).1
-      (Module.Flat.rTensor_preserves_injective_linearMap i hi) _ ?_
-    rw [← LinearMap.comp_apply, LinearMap.rTensor_comp_lTensor, ← LinearMap.lTensor_comp_rTensor,
-      LinearMap.comp_apply, hx, map_zero]
-  obtain ⟨y, rfl⟩ := (lTensor_exact A hfg hg x).1 h₁
-  have h₂ : i.rTensor L y = 0 := by
-    refine (injective_iff_map_eq_zero (f.lTensor B)).1
-      (LinearMap.lTensor_injective_of_exact_of_flat g hg f hf hfg B) _ ?_
-    rw [← LinearMap.comp_apply, LinearMap.lTensor_comp_rTensor, ← LinearMap.rTensor_comp_lTensor,
-      LinearMap.comp_apply, hx]
-  rw [(injective_iff_map_eq_zero (i.rTensor L)).1
-    (Module.Flat.rTensor_preserves_injective_linearMap i hi) _ h₂, map_zero]
-
-/-- For a bounded complex of flat modules with flat cohomology above degree `i`, the cokernels of
-the differentials into degrees above `i` are flat (§0.6). -/
-theorem flat_quotient_range_of_flat_homology (K : CochainComplex (ModuleCat.{u} R) ℕ)
-    (N : ℕ) (hN : ∀ n, N ≤ n → Limits.IsZero (K.X n)) [∀ n, Module.Flat R (K.X n)] (i : ℕ)
-    (hi : ∀ j, i < j → Module.Flat R (K.homology j)) (j : ℕ) (hj : i ≤ j) :
-    Module.Flat R (K.X (j + 1) ⧸ LinearMap.range (K.d j (j + 1)).hom) := by
-  obtain ⟨m, hm⟩ : ∃ m, N ≤ j + 1 + m := ⟨N, by omega⟩
-  induction m generalizing j with
+/-- In a bounded-above complex of modules, flat terms and flat homology above degree `i` make the
+cycle cokernel `K_i / Z_i(K)`, that is the boundaries in degree `i + 1`, flat (§0.6). -/
+theorem flat_cokernel_iCycles_of_flat_homology
+    (K : CochainComplex (ModuleCat.{v} R) ℤ) (n i : ℤ) [K.IsStrictlyLE n]
+    (hX : ∀ j, i < j → Module.Flat R (K.X j)) (hH : ∀ j, i < j → Module.Flat R (K.homology j)) :
+    Module.Flat R (cokernel (K.iCycles i) : ModuleCat.{v} R) := by
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, n < i + 1 + m := ⟨(n - i).toNat, by omega⟩
+  have key (h : Module.Flat R (K.cycles (i + 1))) :
+      Module.Flat R (cokernel (K.iCycles i) : ModuleCat.{v} R) := by
+    have := hH (i + 1) (by omega)
+    exact (K.flat_cycles_iff_flat_cokernel_iCycles_of_flat_homology i (i + 1) (by simp)).1 h
+  refine key ?_
+  clear key
+  induction m generalizing i with
   | zero =>
-    have := ModuleCat.subsingleton_of_isZero (hN (j + 1) hm)
-    have : Subsingleton (K.X (j + 1) ⧸ LinearMap.range (K.d j (j + 1)).hom) :=
-      (Submodule.mkQ_surjective _).subsingleton
+    have : Subsingleton (K.X (i + 1)) := ModuleCat.subsingleton_of_isZero
+      (K.isZero_of_isStrictlyLE n (i + 1) (by omega))
+    have : Subsingleton (K.cycles (i + 1)) :=
+      ((ModuleCat.mono_iff_injective (K.iCycles (i + 1))).1 inferInstance).subsingleton
     infer_instance
   | succ m ih =>
-    have := ih (j + 1) (by omega) (by omega)
-    have := hi (j + 1) (by omega)
-    have := (LinearMap.range (K.d (j + 1) (j + 1 + 1)).hom).flat_of_flat_quotient
-    have := Module.Flat.of_linearEquiv
-      (HomologicalComplex.homologyLinearEquiv K (i := j) (j := j + 1) (k := j + 1 + 1)
-        (by simp) (by simp)).symm
-    let d := (K.d j (j + 1)).hom
-    let e := (K.d (j + 1) (j + 1 + 1)).hom
+    have := hX (i + 1) (by omega)
+    have := hH (i + 1 + 1) (by omega)
+    have := ih (i + 1) (fun j hj ↦ hX j (by omega)) (fun j hj ↦ hH j (by omega)) (by omega)
+    have := (K.flat_cycles_iff_flat_cokernel_iCycles_of_flat_homology (i + 1) (i + 1 + 1)
+      (by simp)).1 this
+    exact K.flat_cycles_of_flat_X_of_flat_cokernel (i + 1)
+
+/-- In a bounded-above complex of modules with flat terms in degrees at least `i` and flat homology
+above `i`, the cycles in degree `i` are flat (§0.6). -/
+theorem flat_cycles_of_flat_homology
+    (K : CochainComplex (ModuleCat.{v} R) ℤ) (n i : ℤ) [K.IsStrictlyLE n]
+    (hX : ∀ j, i ≤ j → Module.Flat R (K.X j)) (hH : ∀ j, i < j → Module.Flat R (K.homology j)) :
+    Module.Flat R (K.cycles i) := by
+  have := hX i le_rfl
+  have := flat_cokernel_iCycles_of_flat_homology K n i
+    (fun j hj ↦ hX j hj.le) hH
+  exact K.flat_cycles_of_flat_X_of_flat_cokernel i
+
+/-- In a bounded-above complex of flat modules whose homology above degree `i` is flat, homology in
+degree `i` commutes with every base change (§0.6). -/
+theorem homologyBaseChange_bijective_of_flat_homology
+    (K : CochainComplex (ModuleCat.{u} R) ℤ) (n i : ℤ) [K.IsStrictlyLE n]
+    (hX : ∀ j, i < j → Module.Flat R (K.X j)) (hH : ∀ j, i < j → Module.Flat R (K.homology j))
+    (S : Type u) [CommRing S] [Algebra R S] :
+    Function.Bijective (K.homologyBaseChange (i := i) (CochainComplex.prev ℤ i)
+      (CochainComplex.next ℤ i) S) := by
+  have := hX (i + 1) (by omega)
+  have := hH (i + 1) (by omega)
+  have := flat_cokernel_iCycles_of_flat_homology K n (i + 1)
+    (fun j hj ↦ hX j (by omega)) (fun j hj ↦ hH j (by omega))
+  have : Module.Flat R (K.X (i + 1) ⧸ LinearMap.range (K.d i (i + 1)).hom) := by
+    let d := (K.d i (i + 1)).hom
+    let e := (K.d (i + 1) (i + 1 + 1)).hom
     have hde : LinearMap.range d ≤ LinearMap.ker e := by
       rintro _ ⟨x, rfl⟩
-      exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (K.d_comp_d j (j + 1) (j + 1 + 1))) x
-    refine flat_of_exact (((LinearMap.ker e).map (LinearMap.range d).mkQ).subtype)
-      ((LinearMap.range d).liftQ e.rangeRestrict (by simpa using hde))
-      (Submodule.injective_subtype _) ?_ ?_
-    · rw [LinearMap.exact_iff, Submodule.range_subtype, Submodule.ker_liftQ,
-        LinearMap.ker_rangeRestrict]
-    · rw [← LinearMap.range_eq_top, Submodule.range_liftQ, LinearMap.range_rangeRestrict]
-
-/-- For a bounded complex of flat modules with flat cohomology above degree `i`, cohomology in
-degree `i` commutes with every base change (§0.6). There is no hypothesis on degree `i` itself. -/
-theorem homologyBaseChange_bijective_of_flat_homology (K : CochainComplex (ModuleCat.{u} R) ℕ)
-    (N : ℕ) (hN : ∀ n, N ≤ n → Limits.IsZero (K.X n)) [∀ n, Module.Flat R (K.X n)] (i : ℕ)
-    (hi : ∀ j, i < j → Module.Flat R (K.homology j)) (S : Type u) [CommRing S] [Algebra R S] :
-    Function.Bijective (K.homologyBaseChange (i := i) (j := i + 1) rfl (by simp) S) := by
-  have := flat_quotient_range_of_flat_homology K N hN i hi i le_rfl
+      exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (K.d_comp_d i (i + 1) (i + 1 + 1))) x
+    have hr : LinearMap.range (K.iCycles (i + 1)).hom = LinearMap.ker e := by
+      refine le_antisymm ?_ fun x hx ↦
+        ⟨K.moduleCatCyclesMk x (i + 1 + 1) (CochainComplex.next ℤ (i + 1)) hx, ?_⟩
+      swap
+      · exact K.iCycles_moduleCatCyclesMk (i + 1) x (i + 1 + 1) (CochainComplex.next ℤ (i + 1)) hx
+      rintro _ ⟨x, rfl⟩
+      exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (K.iCycles_d (i + 1) (i + 1 + 1))) x
+    have : Module.Flat R (K.X (i + 1) ⧸ LinearMap.ker e) :=
+      hr ▸ Module.Flat.of_linearEquiv
+        (ModuleCat.cokernelIsoRangeQuotient (K.iCycles (i + 1))).symm.toLinearEquiv
+    have := Module.Flat.of_linearEquiv (HomologicalComplex.homologyLinearEquiv K
+      (i := i) (j := i + 1) (k := i + 1 + 1) (by simp) (by simp)).symm
+    refine Function.Exact.flat_of_injective_of_surjective
+      (f := ((LinearMap.ker e).map (LinearMap.range d).mkQ).subtype)
+      (g := Submodule.factor hde) ?_ (Submodule.injective_subtype _)
+      (Submodule.factor_surjective hde)
+    rw [LinearMap.exact_iff, Submodule.range_subtype, Submodule.factor, Submodule.ker_mapQ,
+      Submodule.comap_id]
   exact K.homologyBaseChange_bijective_of_flat_quotient _ _ S
 
 end FlatComplexes
 
-/-! ## Induction in all degrees (§0.9) -/
+/-! ### Induction in all degrees (§0.9) -/
 
 section Induction
 
@@ -369,9 +424,41 @@ theorem isZero_derivedInduction_cofree (f : C →ₗc[R] D) (M : ModuleCat.{u} R
       (ComoduleCat.cofreeFunctor.{u, u, u} R D) (ComoduleCat.inducedFunctor f)
       (Functor.rightUnitor _ ≪≫ (inducedCofreeIso f).symm) (i + 1)).app M).symm
 
+/-- *Transitivity* (§0.9). If only `R^a ind` along `g` is nonzero on `V`, then the derived functors
+of induction along the composite are those along `f`, applied to `R^a ind V` and shifted by `a`. -/
+theorem derivedInduction_comp_of_one_row {E : Type u} [AddCommGroup E] [Module R E] [Coalgebra R E]
+    [Module.Flat R E] (f : C →ₗc[R] D) (g : D →ₗc[R] E) (a : ℕ) (V : ComoduleCat.{u, u, u} R E)
+    (hV : ∀ q, q ≠ a → Limits.IsZero ((derivedInduction g q).obj V)) :
+    (∀ n, Nonempty ((derivedInduction (g.comp f) (n + a)).obj V ≅
+      (derivedInduction f n).obj ((derivedInduction g a).obj V))) ∧
+    ∀ n < a, Limits.IsZero ((derivedInduction (g.comp f) n).obj V) := by
+  sorry
+
+/-- *Flat base change* (§0.9): `A ⊗ R^i ind V ≅ R^i ind (A ⊗ V)` for a flat `R`-algebra `A`. -/
+theorem nonempty_flatBaseChange_derivedInduction_iso (f : C →ₗc[R] D) (A : Type u) [CommRing A]
+    [Algebra R A] [Module.Flat R A] (V : ComoduleCat.{u, u, u} R D) (i : ℕ) :
+    Nonempty ((ComoduleCat.baseChange R _ A).obj ((derivedInduction f i).obj V) ≅
+      (derivedInduction (Coalgebra.TensorProduct.map (.id A A) f) i).obj
+        ((ComoduleCat.baseChange R _ A).obj V)) := by
+  sorry
+
+/-- *Tensor identity* (§0.9): `M ⊗ R^i ind V ≅ R^i ind (M ⊗ V)` for a representation `M` of the
+larger group that is flat over `R`. On the right `M` is restricted along `f`. -/
+theorem nonempty_tensor_derivedInduction_iso {C D : Type u} [CommRing C] [HopfAlgebra R C]
+    [Module.Flat R C] [CommRing D] [HopfAlgebra R D] [Module.Flat R D] (f : C →ₐc[R] D)
+    (M : Type u) [AddCommGroup M] [Module R M] [Comodule R C M] [Module.Flat R M]
+    (V : ComoduleCat.{u, u, u} R D) (i : ℕ) :
+    letI : Comodule R D M := Comodule.Corestrict f.toCoalgHom
+    letI : Comodule R D (M ⊗[R] V) := Comodule.tensor R D M V
+    letI : Comodule R C (M ⊗[R] (derivedInduction f.toCoalgHom i).obj V) :=
+      Comodule.tensor R C M _
+    Nonempty (ComoduleCat.of R C (M ⊗[R] (derivedInduction f.toCoalgHom i).obj V) ≅
+      (derivedInduction f.toCoalgHom i).obj (ComoduleCat.of R D (M ⊗[R] V))) := by
+  sorry
+
 end Induction
 
-/-! ## Weights and binomial coefficients (§§0.11–0.12) -/
+/-! ### Weights and binomial coefficients (§§0.11–0.12) -/
 
 section Weights
 
@@ -603,5 +690,856 @@ theorem forall_isUnit_choose_iff_of_charP (k : Type*) [Field k] (p : ℕ) [Fact 
     exact ⟨c - 1, by omega, r, by rw [h, Nat.sub_add_cancel hc]⟩
 
 end Copairing
+
+/-! ## Layer 1: `ℙ¹`-fibrations -/
+
+section P1Fibration
+
+open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
+open TauCeti.AlgebraicGeometry.ProjectiveBundles
+
+variable {X Y : Scheme.{u}} (p : X ⟶ Y)
+
+/-- A flat cover of `Y` on which `p` becomes the projective bundle of a bundle of rank two (§1.1).
+-/
+structure P1Trivialization where
+  /-- The index type of the cover. -/
+  ι : Type u
+  /-- The members of the cover. -/
+  base : ι → Scheme.{u}
+  /-- The maps of the cover. -/
+  map (i : ι) : base i ⟶ Y
+  flat (i : ι) : Flat (map i)
+  mem_fpqcTopology : Sieve.ofArrows base map ∈ Scheme.fpqcTopology Y
+  /-- The bundles of rank two. -/
+  bundle (i : ι) : FiniteLocallyFreeSheaf.FixedRank (base i) 2
+  /-- The projections from the projective bundles to `X`. -/
+  total (i : ι) : projectiveBundle (base i) (bundle i).obj.obj ⟶ X
+  isPullback (i : ι) :
+    IsPullback (total i) (projectiveBundle.projection (base i) (bundle i).obj.obj) p (map i)
+
+/-- A `ℙ¹`-fibration (§1.1). -/
+class IsP1Fibration : Prop extends QuasiCompact p, QuasiSeparated p where
+  nonempty_trivialization : Nonempty (P1Trivialization p)
+
+/-- `L` has fibre degree `d`: on some flat cover that trivializes `p` it becomes `𝒪(d)` (§1.1). -/
+def HasFibreDegree (L : X.Modules) (d : ℤ) : Prop :=
+  ∃ t : P1Trivialization p, ∀ i, Nonempty ((Scheme.Modules.pullback (t.total i)).obj L ≅
+    (projectiveBundle.twistingSheaf (t.base i) (t.bundle i).obj.obj d).obj)
+
+/-- The trivialization of a projective bundle by the identity cover (§1.1). -/
+noncomputable def projectiveBundleTrivialization (W : FiniteLocallyFreeSheaf.FixedRank Y 2) :
+    P1Trivialization (projectiveBundle.projection Y W.obj.obj) where
+  ι := PUnit
+  base _ := Y
+  map _ := 𝟙 Y
+  flat _ := inferInstance
+  mem_fpqcTopology := by
+    have h : Sieve.ofArrows (fun _ : PUnit.{u + 1} ↦ Y) (fun _ ↦ 𝟙 Y) = ⊤ :=
+      Sieve.id_mem_iff_eq_top.1 (Sieve.ofArrows_mk _ _ PUnit.unit)
+    exact h ▸ GrothendieckTopology.top_mem _ Y
+  bundle _ := W
+  total _ := 𝟙 _
+  isPullback _ := .of_horiz_isIso ⟨by simp⟩
+
+/-- The projective bundle of a bundle of rank two is a `ℙ¹`-fibration (§1.1). -/
+instance isP1Fibration_projection (W : FiniteLocallyFreeSheaf.FixedRank Y 2) :
+    IsP1Fibration (projectiveBundle.projection Y W.obj.obj) where
+  nonempty_trivialization := ⟨projectiveBundleTrivialization W⟩
+
+/-- On a projective bundle, `𝒪(d)` has fibre degree `d` (§1.1). -/
+theorem hasFibreDegree_twistingSheaf (W : FiniteLocallyFreeSheaf.FixedRank Y 2) (d : ℤ) :
+    HasFibreDegree (projectiveBundle.projection Y W.obj.obj)
+      (projectiveBundle.twistingSheaf Y W.obj.obj d).obj d :=
+  ⟨projectiveBundleTrivialization W, fun _ ↦ ⟨(Scheme.Modules.pullbackId _).app _⟩⟩
+
+/-- The relative canonical module `ω` of `p`, as the conormal sheaf of the diagonal (§0.5). -/
+noncomputable abbrev canonicalModule : X.Modules := (Limits.pullback.diagonal p).conormal.obj
+
+section BaseChange
+
+variable {p} {X' Y' : Scheme.{u}} {p' : X' ⟶ Y'} {a : X' ⟶ X} {c : Y' ⟶ Y}
+
+/-- `ℙ¹`-fibrations are stable under base change (§1.1). -/
+theorem IsP1Fibration.of_isPullback (h : IsPullback a p' p c) [IsP1Fibration p] :
+    IsP1Fibration p' := by
+  sorry
+
+/-- Fibre degrees are stable under base change (§1.1). -/
+theorem HasFibreDegree.of_isPullback (h : IsPullback a p' p c) {L : X.Modules} {d : ℤ}
+    (hL : HasFibreDegree p L d) :
+    HasFibreDegree p' ((Scheme.Modules.pullback a).obj L) d := by
+  sorry
+
+end BaseChange
+
+variable [IsP1Fibration p]
+
+/-- A `ℙ¹`-fibration is proper (§1.1). -/
+theorem isProper_of_isP1Fibration : IsProper p := by
+  sorry
+
+/-- A `ℙ¹`-fibration is smooth of relative dimension one (§1.1). -/
+theorem smoothOfRelativeDimension_of_isP1Fibration : SmoothOfRelativeDimension 1 p := by
+  sorry
+
+/-- `ω` has fibre degree `-2` (§1.1). -/
+theorem hasFibreDegree_canonicalModule : HasFibreDegree p (canonicalModule p) (-2) := by
+  sorry
+
+variable {p} {L : X.Modules}
+
+/-- The fibre degree is unique if `Y` is not empty (§1.1). -/
+theorem HasFibreDegree.unique [Nonempty Y] {d d' : ℤ} (h : HasFibreDegree p L d)
+    (h' : HasFibreDegree p L d') : d = d' := by
+  sorry
+
+/-- Fibre degrees add under tensor products (§1.1). The two covers may be different. -/
+theorem HasFibreDegree.tensor {K : X.Modules} {d d' : ℤ} (h : HasFibreDegree p L d)
+    (h' : HasFibreDegree p K d') : HasFibreDegree p (L ⊗ K) (d + d') := by
+  sorry
+
+/-- Fibre degrees change sign under duals (§1.1). -/
+theorem HasFibreDegree.of_tensor_iso_unit {K : X.Modules} {d : ℤ} (h : HasFibreDegree p L d)
+    (e : L ⊗ K ≅ 𝟙_ X.Modules) : HasFibreDegree p K (-d) := by
+  sorry
+
+/-- A line bundle of fibre degree `0` is pulled back from its direct image, which is a line bundle
+(§1.1). -/
+theorem HasFibreDegree.isIso_counit (h : HasFibreDegree p L 0) :
+    SheafOfModules.isInvertible Y ((Scheme.Modules.pushforward p).obj L) ∧
+      IsIso ((Scheme.Modules.pullbackPushforwardAdjunction p).counit.app L) := by
+  sorry
+
+/-- Direct images in fibre degree `d ≥ 0` (§1.1). -/
+theorem HasFibreDegree.higherDirectImage_of_nonneg {d : ℕ} (h : HasFibreDegree p L d) :
+    (∃ E : FiniteLocallyFreeSheaf.FixedRank Y (d + 1),
+      Nonempty ((Scheme.Modules.pushforward p).obj L ≅ E.obj.obj)) ∧
+    ∀ q, Limits.IsZero ((p.higherDirectImage (q + 1)).obj L) := by
+  sorry
+
+/-- All direct images vanish in fibre degree `-1` (§1.1). -/
+theorem HasFibreDegree.isZero_higherDirectImage (h : HasFibreDegree p L (-1)) (q : ℕ) :
+    Limits.IsZero ((p.higherDirectImage q).obj L) := by
+  sorry
+
+/-- Direct images in fibre degree `-d - 2`, for `d ≥ 0` (§1.1). -/
+theorem HasFibreDegree.higherDirectImage_of_neg {d : ℕ} (h : HasFibreDegree p L (-d - 2)) :
+    (∃ E : FiniteLocallyFreeSheaf.FixedRank Y (d + 1),
+      Nonempty ((p.higherDirectImage 1).obj L ≅ E.obj.obj)) ∧
+    ∀ q, q ≠ 1 → Limits.IsZero ((p.higherDirectImage q).obj L) := by
+  sorry
+
+/-- The direct images of a line bundle with a fibre degree commute with every base change (§1.1). -/
+theorem HasFibreDegree.commutesWithBaseChange {d : ℤ} (h : HasFibreDegree p L d) (q : ℕ) :
+    CommutesWithBaseChange p L q := by
+  sorry
+
+variable (p) in
+/-- There are no direct images above degree one (§1.1). -/
+theorem isZero_higherDirectImage_of_two_le (F : X.Modules) [F.IsQuasicoherent] (q : ℕ)
+    (hq : 2 ≤ q) : Limits.IsZero ((p.higherDirectImage q).obj F) := by
+  sorry
+
+variable (p) in
+/-- *Rank-two models* (§1.1): `p` is a projective bundle if and only if `X` has a line bundle of odd
+fibre degree. -/
+theorem exists_iso_projection_iff :
+    (∃ W : FiniteLocallyFreeSheaf.FixedRank Y 2,
+      Nonempty (Over.mk p ≅ Over.mk (projectiveBundle.projection Y W.obj.obj))) ↔
+    ∃ (L : X.Modules) (d : ℤ), Odd d ∧ HasFibreDegree p L d := by
+  sorry
+
+variable (p) in
+/-- The trace `R¹p_* ω ≅ 𝒪_Y` (§1.2). The roadmap fixes this isomorphism by the residue sequence of
+the diagonal and proves that it is natural. This form records neither. -/
+theorem nonempty_higherDirectImage_canonicalModule_iso :
+    Nonempty ((p.higherDirectImage 1).obj (canonicalModule p) ≅ 𝟙_ Y.Modules) := by
+  sorry
+
+/-- *Duality* (§1.3). Let `L` have fibre degree `d ≥ 0` and `A` fibre degree `-2`, and let `N` be
+`L^∨ ⊗ A`, given by an isomorphism `L ⊗ N ≅ A`. Then the pairing `p_* L ⊗ R¹p_* N ⟶ R¹p_* A` induces
+an isomorphism `R¹p_* N ⟶ Hom(p_* L, R¹p_* A)`. The bundle `E` is `p_* L`. -/
+theorem HasFibreDegree.isIso_curry_higherDirectImagePairing {d : ℕ} (hL : HasFibreDegree p L d)
+    {N A : X.Modules} (hA : HasFibreDegree p A (-2)) (μ : L ⊗ N ≅ A) (E : FiniteLocallyFreeSheaf Y)
+    (e : E.obj ≅ (Scheme.Modules.pushforward p).obj L) :
+    IsIso (MonoidalClosed.curry (higherDirectImagePairing p E e.hom μ.hom 1)) := by
+  sorry
+
+/-- The contraction `F^∨ ⟶ E` with a global section `c` of `E ⊗ F` (§1.4). -/
+noncomputable def contractionHom {E F : Y.Modules} (c : 𝟙_ Y.Modules ⟶ E ⊗ F) :
+    (ihom F).obj (𝟙_ Y.Modules) ⟶ E :=
+  (λ_ _).inv ≫ c ▷ _ ≫ (α_ _ _ _).hom ≫ E ◁ (ihom.ev F).app (𝟙_ Y.Modules) ≫ (ρ_ _).hom
+
+variable (p) in
+/-- A section `c` of `p_* L ⊗ p_* K` is *diagonal of order `d`* if the section of `L ⊠ K` that it
+defines on `X ×_Y X` is a generator of `(L ⊠ K)(-dδ)`, for the diagonal `δ` (§1.4). Over a base this
+determines `c` up to a unit. The section `c_L` of the roadmap has this property. -/
+def IsDiagonalSection (L K : X.Modules) (d : ℕ) (c : 𝟙_ Y.Modules ⟶
+    (Scheme.Modules.pushforward p).obj L ⊗ (Scheme.Modules.pushforward p).obj K) : Prop :=
+  ∃ t : (Scheme.Modules.pullback (Limits.pullback.fst p p ≫ p)).obj (𝟙_ Y.Modules) ≅
+      ((Scheme.Modules.pullback (Limits.pullback.fst p p)).obj L ⊗
+        (Scheme.Modules.pullback (Limits.pullback.snd p p)).obj K) ⊗
+          ((Limits.pullback.diagonal p).ker ^ d).sheaf,
+    ((Scheme.Modules.pullbackPushforwardAdjunction _).homEquiv _ _).symm
+        (c ≫ pushforwardTensorHom Limits.pullback.condition L K) =
+      t.hom ≫ _ ◁ ((Limits.pullback.diagonal p).ker ^ d).sheafιUnit ≫ (ρ_ _).hom
+
+/-- The diagonal section exists for `K = L^∨ ⊗ ω^{-d}` (§1.4). -/
+theorem HasFibreDegree.exists_isDiagonalSection {K : X.Modules} {d : ℕ} (hL : HasFibreDegree p L d)
+    (e : (L ⊗ K) ⊗ TauCeti.tensorPow (canonicalModule p) d ≅ 𝟙_ X.Modules) :
+    ∃ c, IsDiagonalSection p L K d c := by
+  sorry
+
+variable (p) in
+/-- The map `θ : R¹p_* N ⟶ p_* L` of a section `c` of `p_* L ⊗ p_* K`, a pairing `K ⊗ N ⟶ A` and a
+map `R¹p_* A ⟶ 𝒪_Y` (§1.4). For `θ_L` take `K = L^∨ ⊗ ω^{-d}`, `N = L ⊗ ω^{d+1}` and `A = ω`, with
+`c` the diagonal section and the trace. The bundle `F` is `p_* K`. -/
+noncomputable def theta {K N A : X.Modules} (c : 𝟙_ Y.Modules ⟶
+      (Scheme.Modules.pushforward p).obj L ⊗ (Scheme.Modules.pushforward p).obj K)
+    (F : FiniteLocallyFreeSheaf Y) (e : F.obj ≅ (Scheme.Modules.pushforward p).obj K)
+    (μ : K ⊗ N ⟶ A) (tr : (p.higherDirectImage 1).obj A ⟶ 𝟙_ Y.Modules) :
+    (p.higherDirectImage 1).obj N ⟶ (Scheme.Modules.pushforward p).obj L :=
+  MonoidalClosed.curry (higherDirectImagePairing p F e.hom μ 1 ≫ tr) ≫
+    contractionHom (c ≫ _ ◁ e.inv)
+
+/-- `θ_L` is an isomorphism if and only if every `binom(d, i)` is invertible on `Y` (§1.4). -/
+theorem isIso_theta_iff {K N A : X.Modules} {d : ℕ} (hL : HasFibreDegree p L d)
+    (hK : HasFibreDegree p K d) (hA : HasFibreDegree p A (-2)) {c : 𝟙_ Y.Modules ⟶
+      (Scheme.Modules.pushforward p).obj L ⊗ (Scheme.Modules.pushforward p).obj K}
+    (hc : IsDiagonalSection p L K d c) (F : FiniteLocallyFreeSheaf Y)
+    (e : F.obj ≅ (Scheme.Modules.pushforward p).obj K) (μ : K ⊗ N ≅ A)
+    (tr : (p.higherDirectImage 1).obj A ≅ 𝟙_ Y.Modules) :
+    IsIso (theta p c F e μ.hom tr.hom) ↔ ∀ i ≤ d, IsUnit (d.choose i : Γ(Y, ⊤)) := by
+  sorry
+
+variable {S : Scheme.{u}} (g : Y ⟶ S)
+
+/-- In fibre degree `-1` all direct images along `g ∘ p` vanish (§1.5). -/
+theorem HasFibreDegree.isZero_higherDirectImage_comp (h : HasFibreDegree p L (-1)) (q : ℕ) :
+    Limits.IsZero (((p ≫ g).higherDirectImage q).obj L) := by
+  obtain ⟨h₁, -⟩ := higherDirectImage_comp_of_one_row p g L 0 fun q _ ↦
+    h.isZero_higherDirectImage q
+  obtain ⟨e⟩ := h₁ q
+  exact ((g.higherDirectImage q).map_isZero (h.isZero_higherDirectImage 0)).of_iso e
+
+/-- *The reflection* (§1.5): `R^{q+1}(gp)_* (L ⊗ ω^{d+1}) ≅ R^q(gp)_* L` and
+`(gp)_* (L ⊗ ω^{d+1}) = 0`. The roadmap also proves naturality and equivariance. -/
+theorem HasFibreDegree.higherDirectImage_comp_reflection {d : ℕ} (h : HasFibreDegree p L d)
+    (hd : ∀ i ≤ d, IsUnit (d.choose i : Γ(Y, ⊤))) :
+    (∀ q, Nonempty (((p ≫ g).higherDirectImage (q + 1)).obj
+        (L ⊗ TauCeti.tensorPow (canonicalModule p) (d + 1)) ≅
+      ((p ≫ g).higherDirectImage q).obj L)) ∧
+    Limits.IsZero (((p ≫ g).higherDirectImage 0).obj
+      (L ⊗ TauCeti.tensorPow (canonicalModule p) (d + 1))) := by
+  sorry
+
+end P1Fibration
+
+/-!
+## Layer 2: induction from a subgroup
+
+These are the parts of §§2.5–2.6 that involve only `R^i ind` and the quotient scheme, and not the
+sheaf of a representation on the quotient.
+-/
+
+section Homogeneous
+
+open TauCeti AlgebraicGeometry MonoidalCategory CommHopfAlgCat TauCeti.CommHopfAlgCat
+
+variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R}
+
+/-- Restriction of functions from an affine group `G` to a closed subgroup, as a map of coalgebras.
+Here `H = O(G)`, and the ideal `I` defines the subgroup. -/
+noncomputable abbrev restriction (I : HopfIdeal R H) : H →ₗc[R] CommHopfAlgCat.quotient H I :=
+  (CommHopfAlgCat.mkQuotient H I).hom.toCoalgHom
+
+/-- The representation of rank one with character `χ`: the module `R` with coaction `a ↦ a ⊗ χ`. -/
+noncomputable def characterComodule {C : Type u} [AddCommGroup C] [Module R C] [Coalgebra R C]
+    (χ : GroupLike R C) : ComoduleCat.{u, u, u} R C :=
+  letI := Comodule.groupLike (R := R) (C := C) (M := R) χ
+  .of R C R
+
+variable [Module.Flat R H] (I : HopfIdeal R H) [Module.Flat R (CommHopfAlgCat.quotient H I)]
+  {X : Over (Spec (CommRingCat.of R))}
+  (e : fppfHomogeneousQuotient H I ≅ CommAlgCat.pointsSheaf X)
+
+include e
+
+/-- If the quotient `X` of `G` by the subgroup is affine, induction is exact (§2.5, first Check). -/
+theorem isZero_derivedInduction_of_isAffine [IsAffine X.left]
+    (V : ComoduleCat.{u, u, u} R (CommHopfAlgCat.quotient H I)) (i : ℕ) :
+    Limits.IsZero ((derivedInduction (restriction I) (i + 1)).obj V) := by
+  sorry
+
+/-- The cohomology of `𝒪` on the quotient is `R^i ind` of the trivial representation (§2.5 for
+`V = R`). This is an isomorphism of modules on the base. The roadmap proves it for every
+representation `V`, with its associated sheaf, and compares the actions of `G`. -/
+theorem nonempty_higherDirectImage_unit_iso (i : ℕ) :
+    Nonempty ((X.hom.higherDirectImage i).obj (𝟙_ X.left.Modules) ≅
+      tilde (R := CommRingCat.of R) (ModuleCat.of R
+        ((derivedInduction (restriction I) i).obj (characterComodule 1)))) := by
+  sorry
+
+/-- *Base change* (§2.6). If `V` and the `R^j ind V` with `j > i` are flat over `R`, then
+`A ⊗ R^i ind V ≅ R^i ind (A ⊗ V)` as representations over `A`, for every `R`-algebra `A`. The scheme
+`X` is only needed for a bound on the degrees. -/
+theorem nonempty_baseChange_derivedInduction_iso
+    (V : ComoduleCat.{u, u, u} R (CommHopfAlgCat.quotient H I)) [Module.Flat R V] (i : ℕ)
+    (hV : ∀ j, i < j → Module.Flat R ((derivedInduction (restriction I) j).obj V))
+    (A : Type u) [CommRing A] [Algebra R A] :
+    Nonempty ((ComoduleCat.baseChange R _ A).obj ((derivedInduction (restriction I) i).obj V) ≅
+      (derivedInduction (Coalgebra.TensorProduct.map (.id A A) (restriction I)) i).obj
+        ((ComoduleCat.baseChange R _ A).obj V)) := by
+  sorry
+
+end Homogeneous
+
+/-! ## Layer 3: rank-one projections of `G/B⁻` -/
+
+section SplitReductive
+
+open TauCeti RootPairing AlgebraicGeometry CommHopfAlgCat TauCeti.CommHopfAlgCat
+
+variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R}
+  [Algebra.FiniteType R H] [Algebra.Smooth R H] [ConnectedSpace (PrimeSpectrum R)] {r : ℕ}
+  (P : Pinning R H r)
+
+/-- Restriction of functions from the Borel subgroup to the torus, as a map of coalgebras. -/
+noncomputable def torusRestriction : CommHopfAlgCat.quotient H P.borel →ₗc[R]
+    MonoidAlgebra R (Multiplicative (ULift.{u} (Fin r) →₀ ℤ)) :=
+  (liftQuotient P.borel P.torus.coordinateMap fun x hx ↦
+    (P.torus.mem_definingIdeal x).1 (P.borel_le_torus hx)).hom.toCoalgHom
+
+/-- The character `χ` of the Borel subgroup restricts to the character `x` of the torus. -/
+def HasWeight (χ : GroupLike R (CommHopfAlgCat.quotient H P.borel))
+    (x : ULift.{u} (Fin r) →₀ ℤ) : Prop :=
+  torusRestriction P χ.val = MonoidAlgebra.single (Multiplicative.ofAdd x) 1
+
+instance flat_quotient_borel : Module.Flat R (CommHopfAlgCat.quotient H P.borel) :=
+  have := P.isBorel.smooth
+  inferInstance
+
+variable {ι N : Type*} [AddCommGroup N] {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N}
+  (b : Φ.Base)
+
+/-- `Φ` is the root datum of the split reductive group, and `b` is the base for which the Borel
+subgroup of `P` is `B⁻`: its roots are the negative ones. The second condition says that coroots are
+orthogonal to the characters of the whole group. It determines the coroots if the roots do not span
+the characters of the torus. -/
+structure IsNegativeBorel : Prop where
+  isPositiveRoot_iff (x : ULift.{u} (Fin r) →₀ ℤ) :
+    P.torus.IsPositiveRoot P.borel x ↔ ∃ i, b.IsPos i ∧ x = -Φ.root i
+  coroot'_eq_zero (χ : GroupLike R H) (x : ULift.{u} (Fin r) →₀ ℤ)
+    (h : P.torus.coordinateMap.hom χ.val = MonoidAlgebra.single (Multiplicative.ofAdd x) 1)
+    (i : ι) :
+    Φ.coroot' i x = 0
+
+variable {P b} [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced]
+  (hb : IsNegativeBorel P b)
+
+include hb
+
+/-- The projection `G/B⁻ ⟶ G/P_α` is a `ℙ¹`-fibration (§3.2 for `𝒫 = G`). The subgroup `P_α` is
+given by an ideal `J`: it is smooth, contains `B⁻`, and has the simple root `α` as its only root
+besides those of `B⁻`. -/
+theorem isP1Fibration_fppfHomogeneousQuotientSchemeMap {i : ι} (hi : i ∈ b.support)
+    {J : HopfIdeal R H} (hJ : J ≤ P.borel) (hJs : Algebra.Smooth R (CommHopfAlgCat.quotient H J))
+    (hJi : ∀ x, P.torus.IsPositiveRoot J x ↔ P.torus.IsPositiveRoot P.borel x ∨ x = Φ.root i)
+    {X Y : Over (Spec (CommRingCat.of R))}
+    (eX : fppfHomogeneousQuotient H P.borel ≅ CommAlgCat.pointsSheaf X)
+    (eY : fppfHomogeneousQuotient H J ≅ CommAlgCat.pointsSheaf Y) :
+    IsP1Fibration (fppfHomogeneousQuotientSchemeMap H hJ eX eY).left := by
+  sorry
+
+end SplitReductive
+
+/-! ## Layer 4: Bott's theorem for line bundles -/
+
+section Admissible
+
+open TauCeti RootPairing
+
+/-- The product of the binomial coefficients `binom(n - 1, i)`, `0 ≤ i < n` (§4.1). -/
+def binomialProduct (n : ℕ) : ℕ := ∏ i ∈ Finset.range n, (n - 1).choose i
+
+variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
+  [Finite ι] [P.IsCrystallographic] [P.IsReduced] [P.flip.IsReduced]
+
+/-- `n_{s_α β}(x) = n_β(x) - ⟨α, β^∨⟩ n_α(x)` (§0.11). For `α = β` this is `n_{-β}(x) = -n_β(x)`. -/
+theorem shiftedPairing_reflectionPerm (x : M) (i j : ι) :
+    shiftedPairing P b x (P.reflectionPerm i j) =
+      shiftedPairing P b x j - P.pairing i j * shiftedPairing P b x i := by
+  have h := two_mul_shiftedPairing P b x (P.reflectionPerm i j)
+  rw [P.coroot'_reflectionPerm, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, reflection_apply,
+    map_sub, map_smul, ← two_mul_shiftedPairing, ← two_mul_shiftedPairing,
+    root_coroot'_eq_pairing, smul_eq_mul] at h
+  linarith
+
+/-- If `x` is dominant, then `n_β(x) > 0` for every positive root `β` (§0.11). -/
+theorem shiftedPairing_pos {x : M} (hx : x ∈ dominantChamber P b) {i : ι} (hi : b.IsPos i) :
+    0 < shiftedPairing P b x i :=
+  add_pos_of_nonneg_of_pos (coroot'_nonneg_of_mem_posRoots P b hx ((mem_posRoots P b i).2 hi))
+    (b.flip.isPos_iff.1 ((Base.isPos_flip_iff P b i).2 hi))
+
+/-- The number `D(x)` (§4.1). A weight `x` is *admissible* over `R` if `D(x)` is a unit in `R`. -/
+noncomputable def weightProduct (x : M) : ℕ :=
+  ∏ i ∈ posRootsFinset P b, binomialProduct (shiftedPairing P b x i).natAbs
+
+open scoped Classical in
+/-- The number `D⁻(x)`: the factors of `D(x)` for the positive roots `β` with `n_β(x) < 0` (§4.1).
+-/
+noncomputable def negWeightProduct (x : M) : ℕ :=
+  ∏ i ∈ posRootsFinset P b with shiftedPairing P b x i < 0,
+    binomialProduct (shiftedPairing P b x i).natAbs
+
+/-- `D⁻(x)` divides `D(x)` (§4.1). -/
+theorem negWeightProduct_dvd_weightProduct (x : M) :
+    negWeightProduct P b x ∣ weightProduct P b x := by
+  classical exact Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _)
+
+/-- `D⁻(x) = 1` if `x` is dominant (§4.1). -/
+theorem negWeightProduct_of_mem_dominantChamber {x : M} (hx : x ∈ dominantChamber P b) :
+    negWeightProduct P b x = 1 := by
+  classical
+  refine Finset.prod_eq_one fun i hi ↦ ?_
+  rw [Finset.mem_filter, mem_posRootsFinset, mem_posRoots] at hi
+  exact absurd hi.2 (shiftedPairing_pos P b hx hi.1).le.not_gt
+
+variable (R : Type*) [CommRing R]
+
+/-- The product of the `binom(n - 1, i)` is a unit if and only if each of them is (§4.1). -/
+theorem isUnit_binomialProduct_iff (n : ℕ) :
+    IsUnit (binomialProduct n : R) ↔ ∀ i < n, IsUnit ((n - 1).choose i : R) := by
+  simp [binomialProduct, IsUnit.prod_iff]
+
+/-- The dot action does not change `D` (§4.1). -/
+theorem weightProduct_dotAction (w : P.weylGroup) (x : M) :
+    weightProduct P b (dotAction P b w x) = weightProduct P b x := by
+  classical
+  have := Fintype.ofFinite ι
+  have key (y : M) : weightProduct P b y ^ 2 =
+      ∏ i, binomialProduct (shiftedPairing P b y i).natAbs := by
+    rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (b.IsPos ·), sq, weightProduct]
+    have hpos : posRootsFinset P b = Finset.univ.filter (b.IsPos ·) := by ext; simp
+    rw [hpos]
+    congr 1
+    refine Finset.prod_nbij' (fun i ↦ P.reflectionPerm i i) (fun i ↦ P.reflectionPerm i i)
+      (by simp) (by simp) (by simp) (by simp) fun i _ ↦ ?_
+    rw [shiftedPairing_reflectionPerm, P.pairing_same, ← Int.natAbs_neg]
+    congr 2
+    ring
+  refine Nat.pow_left_injective (n := 2) two_ne_zero ?_
+  simp only [key]
+  refine Fintype.prod_equiv (P.weylGroupToPerm w).symm _ _ fun i ↦ ?_
+  rw [← shiftedPairing_dotAction P b w x, Equiv.apply_symm_apply]
+
+/-- `D(x)` is a unit if `(m - 1)!` is, for an integer `m ≥ 1` with `|n_β(x)| ≤ m` for all `β`
+(§4.1). -/
+theorem isUnit_weightProduct_of_isUnit_factorial {x : M} {m : ℕ} (hm : 1 ≤ m)
+    (hx : ∀ i, b.IsPos i → |shiftedPairing P b x i| ≤ m) (h : IsUnit ((m - 1).factorial : R)) :
+    IsUnit (weightProduct P b x : R) := by
+  rw [weightProduct, Nat.cast_prod, IsUnit.prod_iff]
+  intro i hi
+  have hi' := abs_le.1 (hx i (by simpa using hi))
+  refine (isUnit_binomialProduct_iff R _).2 fun j hj ↦ ?_
+  exact (forall_isUnit_choose_iff R m hm).2 h _ (by omega) j (by omega)
+
+/-- Over a field of characteristic `p`, `D(x)` is invertible if and only if every `|n_β(x)|` is `0`
+or `c p ^ r` with `1 ≤ c < p` (§4.1). -/
+theorem isUnit_weightProduct_iff_of_charP (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
+    (x : M) : IsUnit (weightProduct P b x : k) ↔ ∀ i, b.IsPos i → shiftedPairing P b x i = 0 ∨
+      ∃ c r : ℕ, 1 ≤ c ∧ c < p ∧ (shiftedPairing P b x i).natAbs = c * p ^ r := by
+  rw [weightProduct, Nat.cast_prod, IsUnit.prod_iff]
+  refine forall_congr' fun i ↦ ?_
+  rw [mem_posRootsFinset, mem_posRoots, isUnit_binomialProduct_iff]
+  refine imp_congr_right fun _ ↦ ?_
+  rcases Nat.eq_zero_or_pos (shiftedPairing P b x i).natAbs with h | h
+  · simp [Int.natAbs_eq_zero.1 h]
+  · rw [or_iff_right (by omega), ← Nat.sub_add_cancel h,
+      ← forall_isUnit_choose_iff_of_charP k p, Nat.add_sub_cancel]
+    simp only [Nat.lt_succ_iff]
+
+/-- One step of the algorithm (§4.1): if `α` is simple and `n_α(x) < 0`, then `D⁻(x)` is the product
+of `D⁻(s_α • x)` and the `binom(d, i)`, `0 ≤ i ≤ d`, for `d = -n_α(x) - 1`. -/
+theorem negWeightProduct_eq_mul {i : ι} (hi : i ∈ b.support) (x : M)
+    (hx : shiftedPairing P b x i < 0) :
+    negWeightProduct P b x = negWeightProduct P b (dotReflection P b i x) *
+      binomialProduct (shiftedPairing P b x i).natAbs := by
+  classical
+  have h := setOf_shiftedPairing_dotReflection_neg P b hi x hx
+  have h₁ : (posRootsFinset P b).filter (shiftedPairing P b (dotReflection P b i x) · < 0) =
+      (((posRootsFinset P b).filter (shiftedPairing P b x · < 0)).erase i).map
+        (P.reflectionPerm i).toEmbedding := by
+    refine Finset.coe_injective ?_
+    rw [Finset.coe_map, Finset.coe_erase, Finset.coe_filter, Finset.coe_filter]
+    simp only [mem_posRootsFinset, mem_posRoots]
+    exact h
+  have hmem : i ∈ (posRootsFinset P b).filter (shiftedPairing P b x · < 0) := by
+    simp [hx, b.isPos_of_mem_support hi]
+  rw [negWeightProduct, negWeightProduct, h₁, Finset.prod_map, ← Finset.prod_erase_mul _ _ hmem]
+  congr 1
+  refine Finset.prod_congr rfl fun j _ ↦ ?_
+  rw [Equiv.coe_toEmbedding, ← dotAction_ofIdx, ← RootPairing.weylGroupToPerm_ofIdx_apply,
+    shiftedPairing_dotAction]
+
+end Admissible
+
+/-! ### Bott's theorem on `G/B⁻` (§§4.2–4.5) -/
+
+section Bott
+
+open TauCeti RootPairing AlgebraicGeometry CommHopfAlgCat TauCeti.CommHopfAlgCat
+
+variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R}
+  [Algebra.FiniteType R H] [Algebra.Smooth R H] [ConnectedSpace (PrimeSpectrum R)] {r : ℕ}
+  {P : Pinning R H r} {ι N : Type*} [AddCommGroup N]
+  {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N} {b : Φ.Base}
+  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced] (hb : IsNegativeBorel P b)
+
+include hb
+
+/-- *The shift* (§4.2). Let `α` be simple and `d = ⟨x, α^∨⟩ ≥ 0`, with every `binom(d, i)` a unit in
+`R`. Then `R^{q+1} ind (s_α • x) ≅ R^q ind x` and `ind (s_α • x) = 0`. -/
+theorem derivedInduction_dotReflection {i : ι} (hi : i ∈ b.support)
+    {x : ULift.{u} (Fin r) →₀ ℤ} {d : ℕ} (hd : Φ.coroot' i x = d)
+    (hR : ∀ j ≤ d, IsUnit (d.choose j : R))
+    {χ ψ : GroupLike R (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x)
+    (hψ : HasWeight P ψ (dotReflection Φ b i x)) :
+    (∀ q, Nonempty ((derivedInduction (restriction P.borel) (q + 1)).obj (characterComodule ψ) ≅
+      (derivedInduction (restriction P.borel) q).obj (characterComodule χ))) ∧
+    Limits.IsZero ((derivedInduction (restriction P.borel) 0).obj (characterComodule ψ)) := by
+  sorry
+
+/-- Bott's theorem for a singular weight `x` (§§4.2 and 4.5): if `D⁻(x)` is a unit in `R`, all
+`R^q ind x` vanish. -/
+theorem isZero_derivedInduction_of_singular {x : ULift.{u} (Fin r) →₀ ℤ}
+    (hD : IsUnit (negWeightProduct Φ b x : R)) (hx : ∃ i, shiftedPairing Φ b x i = 0)
+    {χ : GroupLike R (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x) (q : ℕ) :
+    Limits.IsZero ((derivedInduction (restriction P.borel) q).obj (characterComodule χ)) := by
+  sorry
+
+/-- Bott's theorem for a regular weight `x` (§4.5): if `D⁻(x)` is a unit in `R` and `w • x` is
+dominant, then `R^q ind x` is `ind (w • x)` for `q = ℓ(w)` and zero otherwise. The length of `w` is
+the number of its inversions. The isomorphism is one of representations of the group. -/
+theorem derivedInduction_of_dotAction_mem_dominantChamber {x : ULift.{u} (Fin r) →₀ ℤ}
+    (hD : IsUnit (negWeightProduct Φ b x : R)) {w : Φ.weylGroup}
+    (hw : dotAction Φ b w x ∈ dominantChamber Φ b)
+    {χ ψ : GroupLike R (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x)
+    (hψ : HasWeight P ψ (dotAction Φ b w x)) :
+    (∀ q, q ≠ (inversionsFinset Φ b w).card →
+      Limits.IsZero ((derivedInduction (restriction P.borel) q).obj (characterComodule χ))) ∧
+    Nonempty ((derivedInduction (restriction P.borel) (inversionsFinset Φ b w).card).obj
+      (characterComodule χ) ≅
+        (ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule ψ)) := by
+  sorry
+
+/-- *Dominant weights* (§4.5): `R^q ind x = 0` for `q > 0` and `x` dominant, with no condition on
+`R`. -/
+theorem isZero_derivedInduction_of_mem_dominantChamber {x : ULift.{u} (Fin r) →₀ ℤ}
+    (hx : x ∈ dominantChamber Φ b) {χ : GroupLike R (CommHopfAlgCat.quotient H P.borel)}
+    (hχ : HasWeight P χ x) (q : ℕ) :
+    Limits.IsZero ((derivedInduction (restriction P.borel) (q + 1)).obj (characterComodule χ)) := by
+  have h : dotAction Φ b 1 x = x := by simp [dotAction]
+  have hD : IsUnit (negWeightProduct Φ b x : R) := by
+    simp [negWeightProduct_of_mem_dominantChamber Φ b hx]
+  exact (derivedInduction_of_dotAction_mem_dominantChamber hb hD (w := 1) (h.symm ▸ hx) hχ
+    (h.symm ▸ hχ)).1 _ (by simp)
+
+/-- `ind x` is free of finite rank over `R`, and it is zero if and only if `x` is not dominant
+(§§4.3 and 4.5). -/
+theorem free_induced_character {x : ULift.{u} (Fin r) →₀ ℤ}
+    {χ : GroupLike R (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x) :
+    Module.Finite R ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ)) ∧
+    Module.Free R ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ)) ∧
+    (Limits.IsZero ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ)) ↔
+      x ∉ dominantChamber Φ b) := by
+  sorry
+
+/-- *Minimal weights* (§4.5). Let `x` be dominant with no smaller dominant weight, for example
+`x = 0`. Then the conclusion of Bott's theorem holds for every `w • x`, with no condition on `R`.
+The degree is `ℓ(w⁻¹) = ℓ(w)`. -/
+theorem derivedInduction_dotAction_of_minimal {x : ULift.{u} (Fin r) →₀ ℤ}
+    (hx : x ∈ dominantChamber Φ b) (hmin : ∀ y ∈ dominantChamber Φ b, Φ.rootLE b y x → y = x)
+    (w : Φ.weylGroup) {χ ψ : GroupLike R (CommHopfAlgCat.quotient H P.borel)}
+    (hχ : HasWeight P χ x) (hψ : HasWeight P ψ (dotAction Φ b w x)) :
+    (∀ q, q ≠ (inversionsFinset Φ b w).card →
+      Limits.IsZero ((derivedInduction (restriction P.borel) q).obj (characterComodule ψ))) ∧
+    Nonempty ((derivedInduction (restriction P.borel) (inversionsFinset Φ b w).card).obj
+      (characterComodule ψ) ≅
+        (ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ)) := by
+  sorry
+
+omit hb in
+/-- *Sharpness in length one* (§4.5). Over a field `k` let `x` be regular, with `α` the only
+positive root for which `n_α(x) < 0`. If `R¹ ind x ≅ ind (s_α • x)` as representations, then `D⁻(x)`
+is invertible in `k`. -/
+theorem isUnit_negWeightProduct_of_iso {k : Type u} [Field k] {H : CommHopfAlgCat.{u} k}
+    [Algebra.FiniteType k H] [Algebra.Smooth k H] {P : Pinning k H r} (hb : IsNegativeBorel P b)
+    {x : ULift.{u} (Fin r) →₀ ℤ} (hx : ∀ j, shiftedPairing Φ b x j ≠ 0) {i : ι}
+    (hi : ∀ j, b.IsPos j ∧ shiftedPairing Φ b x j < 0 ↔ j = i)
+    {χ ψ : GroupLike k (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x)
+    (hψ : HasWeight P ψ (dotReflection Φ b i x))
+    (e : (derivedInduction (restriction P.borel) 1).obj (characterComodule χ) ≅
+      (ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule ψ)) :
+    IsUnit (negWeightProduct Φ b x : k) := by
+  sorry
+
+end Bott
+
+/-! ## Layer 5: parabolic quotients -/
+
+section Parabolic
+
+open TauCeti RootPairing AlgebraicGeometry CommHopfAlgCat TauCeti.CommHopfAlgCat
+
+variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R}
+  [Algebra.FiniteType R H] [Algebra.Smooth R H] [ConnectedSpace (PrimeSpectrum R)] {r : ℕ}
+  {P : Pinning R H r} {ι N : Type*} [AddCommGroup N]
+  {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N} {b : Φ.Base}
+  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced] (hb : IsNegativeBorel P b)
+
+include hb
+
+/-- Let `Q` be a parabolic subgroup that contains `B⁻`, and let `x` be dominant for its Levi
+quotient. Then `R^q ind_Q^G (ind_{B⁻}^Q x) ≅ R^q ind_{B⁻}^G x` (§5.2 for `𝒫 = G`). A smooth subgroup
+that contains `B⁻` is parabolic. The simple roots of the Levi quotient are those whose root space
+lies in `Lie Q`. -/
+theorem nonempty_derivedInduction_parabolic_iso {Q : HopfIdeal R H} (hQ : Q ≤ P.borel)
+    [Algebra.Smooth R (CommHopfAlgCat.quotient H Q)] {x : ULift.{u} (Fin r) →₀ ℤ}
+    (hx : ∀ i ∈ b.support, P.torus.IsPositiveRoot Q (Φ.root i) → 0 ≤ Φ.coroot' i x)
+    {χ : GroupLike R (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x) (q : ℕ) :
+    Nonempty ((derivedInduction (restriction Q) q).obj
+        ((ComoduleCat.inducedFunctor (quotientMapOfLe H hQ).hom.toCoalgHom).obj
+          (characterComodule χ)) ≅
+      (derivedInduction (restriction P.borel) q).obj (characterComodule χ)) := by
+  sorry
+
+omit hb in
+/-- *Representations of higher rank* (§5.3 for `Q = B⁻`). Let `k` be a field of characteristic zero.
+If all weights of a finite-dimensional representation `V` of `B⁻` are singular, then `R^q ind V = 0`
+for all `q`. -/
+theorem isZero_derivedInduction_of_forall_singular {k : Type u} [Field k] [CharZero k]
+    {H : CommHopfAlgCat.{u} k} [Algebra.FiniteType k H] [Algebra.Smooth k H] {P : Pinning k H r}
+    (hb : IsNegativeBorel P b)
+    (V : ComoduleCat.{u, u, u} k (CommHopfAlgCat.quotient H P.borel)) [Module.Finite k V]
+    (hV : ∀ x : ULift.{u} (Fin r) →₀ ℤ,
+      DiagonalizableGroup.weightSpace V (torusRestriction P) (Multiplicative.ofAdd x) ≠ ⊥ →
+        ∃ i, shiftedPairing Φ b x i = 0) (q : ℕ) :
+    Limits.IsZero ((derivedInduction (restriction P.borel) q).obj V) := by
+  sorry
+
+end Parabolic
+
+/-! ## Layer 7: Representations with small weights -/
+
+section Small
+
+open TauCeti RootPairing
+
+variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
+  [Finite ι] [P.IsCrystallographic] [P.IsReduced] [P.flip.IsReduced]
+
+/-- A weight `x` is *`p`-small* if it is dominant and `n_β(x) ≤ p` for every positive root `β`
+(§7.2). -/
+def IsSmall (p : ℕ) (x : M) : Prop :=
+  x ∈ dominantChamber P b ∧ ∀ i, b.IsPos i → shiftedPairing P b x i ≤ p
+
+/-- A `p`-small weight is admissible over every field of characteristic `p` (§7.2). -/
+theorem IsSmall.isUnit_weightProduct (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
+    {x : M} (hx : IsSmall P b p x) : IsUnit (weightProduct P b x : k) := by
+  have hp : p.Prime := Fact.out
+  refine isUnit_weightProduct_of_isUnit_factorial P b k hp.one_le (fun i hi ↦ ?_) ?_
+  · rw [abs_of_pos (shiftedPairing_pos P b hx.1 hi)]
+    exact hx.2 i hi
+  · rw [isUnit_iff_ne_zero, ne_eq, CharP.cast_eq_zero_iff k p, hp.dvd_factorial]
+    have := hp.one_le
+    omega
+
+/-- A dominant weight below a `p`-small weight is `p`-small (§7.2). -/
+theorem IsSmall.of_rootLE {p : ℕ} {x y : M} (hx : IsSmall P b p x) (hy : y ∈ dominantChamber P b)
+    (hyx : P.rootLE b y x) : IsSmall P b p y := by
+  refine ⟨hy, fun i hi ↦ ?_⟩
+  have : Nonempty ι := ⟨i⟩
+  -- A positive root with the largest value of `n(y)` pairs nonnegatively with every simple root.
+  obtain ⟨j, hj⟩ := Finite.exists_max (shiftedPairing P b y)
+  have hpos (k : ι) (hk : k ∈ b.support) : 0 ≤ P.pairing k j := by
+    have h := hj (P.reflectionPerm k j)
+    rw [shiftedPairing_reflectionPerm] at h
+    exact nonneg_of_mul_nonneg_left (by linarith)
+      (shiftedPairing_pos P b hy (b.isPos_of_mem_support hk))
+  have hj' : b.IsPos j := by
+    by_contra h
+    have h₁ := shiftedPairing_pos P b hy ((isPos_reflectionPerm_self_iff_mem_negRoots P b j).2
+      ((mem_negRoots P b j).2 h))
+    have h₂ := shiftedPairing_pos P b hy hi
+    rw [shiftedPairing_reflectionPerm, P.pairing_same] at h₁
+    linarith [hj i]
+  obtain ⟨f, hf⟩ := (mem_posRootCone P b).1 ((P.rootLE_iff_sub_mem_posRootCone b).1 hyx)
+  have h₃ : 0 ≤ P.coroot' j (x - y) := by
+    rw [hf, map_sum]
+    refine Finset.sum_nonneg fun k hk ↦ ?_
+    rw [map_nsmul, root_coroot'_eq_pairing]
+    exact nsmul_nonneg (hpos k hk) _
+  have h₄ := hx.2 j hj'
+  have h₅ := hj i
+  rw [map_sub] at h₃
+  simp only [shiftedPairing] at h₄ h₅ ⊢
+  linarith
+
+/-- The inequality behind the bound `p ≥ dim V` (§7.3). Let the root system be irreducible and let
+`x` be dominant and not orthogonal to all coroots. Then `⟨x + ρ, β^∨⟩ ≤ 1 + ∑_{γ > 0} ⟨x, γ^∨⟩` for
+every positive root `β`. The right side is a lower bound for `dim ∇(x)`. Irreducibility is stated by
+components, because `RootPairing.IsIrreducible` never holds over `ℤ`. -/
+theorem shiftedPairing_le_one_add_sum [Subsingleton P.Component] {x : M}
+    (hx : x ∈ dominantChamber P b) (hx' : ∃ i, P.coroot' i x ≠ 0) (i : ι) (hi : b.IsPos i) :
+    shiftedPairing P b x i ≤ 1 + ∑ j ∈ posRootsFinset P b, P.coroot' j x := by
+  sorry
+
+end Small
+
+section SmallRepresentations
+
+open TauCeti RootPairing AlgebraicGeometry CommHopfAlgCat TauCeti.CommHopfAlgCat
+
+variable {r : ℕ} {ι N : Type*} [AddCommGroup N]
+  {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N} {b : Φ.Base}
+  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced]
+
+section Field
+
+variable {k : Type u} [Field k] {H : CommHopfAlgCat.{u} k} [Algebra.FiniteType k H]
+  [Algebra.Smooth k H] {P : Pinning k H r} (hb : IsNegativeBorel P b)
+  {x : ULift.{u} (Fin r) →₀ ℤ} {χ : GroupLike k (CommHopfAlgCat.quotient H P.borel)}
+
+include hb
+
+/-- The top cohomology is a Weyl module (§7.1): for `x` dominant and `w₀` the longest element,
+`R^N ind (w₀ • x)` is the dual of `ind (-w₀ x)`, where `N` is the number of positive roots. There is
+no condition on `x`. The representation `ind (-w₀ x)` is finite-dimensional by §4.5. -/
+theorem nonempty_derivedInduction_top_iso_dual (hx : x ∈ dominantChamber Φ b) {w₀ : Φ.weylGroup}
+    (hw₀ : ∀ i, b.IsPos i → ¬ b.IsPos (Φ.weylGroupToPerm w₀ i))
+    {ψ : GroupLike k (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ (dotAction Φ b w₀ x))
+    (hψ : HasWeight P ψ (-(w₀ • x))) [Module.Finite k
+      ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule ψ))] :
+    letI := Comodule.dual k H
+      ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule ψ))
+    Nonempty ((derivedInduction (restriction P.borel) (posRootsFinset Φ b).card).obj
+      (characterComodule χ) ≅ .of k H (Module.Dual k
+        ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule ψ)))) := by
+  sorry
+
+/-- If `x` is dominant and admissible over the field `k`, the representation `ind x` is simple
+(§7.1). The roadmap proves that it is absolutely simple. -/
+theorem isSimpleOrder_subcomodule_induced (hx : x ∈ dominantChamber Φ b)
+    (hD : IsUnit (weightProduct Φ b x : k)) (hχ : HasWeight P χ x) :
+    IsSimpleOrder (Subcomodule k H
+      ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ))) := by
+  sorry
+
+/-- The lower bound `1 + ∑_{β > 0} ⟨x, β^∨⟩ ≤ dim ind x` for a dominant weight `x` (§7.3). -/
+theorem one_add_sum_le_finrank_induced (hx : x ∈ dominantChamber Φ b) (hχ : HasWeight P χ x) :
+    1 + ∑ j ∈ posRootsFinset Φ b, Φ.coroot' j x ≤ (Module.finrank k
+      ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ)) : ℤ) := by
+  sorry
+
+end Field
+
+attribute [local instance] Abelian.hasFiniteBiproducts in
+/-- *Decomposition over a local ring* (§7.2). Let `V` be a representation on a free module of finite
+rank. Suppose that every dominant weight below a dominant weight of `V` is admissible. Then `V` is a
+finite direct sum of representations `ind x` with `x` dominant. This contains the cases of a field
+and of a discrete valuation ring (§7.3). Over a general base the multiplicities are vector bundles.
+-/
+theorem exists_iso_biproduct_induced {R : Type u} [CommRing R] [IsLocalRing R]
+    [ConnectedSpace (PrimeSpectrum R)] {H : CommHopfAlgCat.{u} R} [Algebra.FiniteType R H]
+    [Algebra.Smooth R H] {P : Pinning R H r} (hb : IsNegativeBorel P b)
+    (V : ComoduleCat.{u, u, u} R H) [Module.Finite R V] [Module.Free R V]
+    (hV : ∀ x ∈ dominantChamber Φ b, DiagonalizableGroup.weightSpace V
+        P.torus.coordinateMap.hom.toCoalgHom (Multiplicative.ofAdd x) ≠ ⊥ →
+      ∀ y ∈ dominantChamber Φ b, Φ.rootLE b y x → IsUnit (weightProduct Φ b y : R)) :
+    ∃ (n : ℕ) (χ : Fin n → GroupLike R (CommHopfAlgCat.quotient H P.borel)),
+      (∀ j, ∃ x ∈ dominantChamber Φ b, HasWeight P (χ j) x) ∧
+      Nonempty (V ≅ ⨁ fun j ↦
+        (ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule (χ j))) := by
+  sorry
+
+end SmallRepresentations
+
+/-! ## Checks -/
+
+section Checks
+
+open TauCeti RootPairing
+
+/-- §1.4: in characteristic `2` all `binom(3, i)` are invertible, although `3! = 0`, and
+`binom(2, 1)` is not. -/
+example : (∀ i ≤ 3, IsUnit (Nat.choose 3 i : ZMod 2)) ∧
+    ¬ ∀ i ≤ 2, IsUnit (Nat.choose 2 i : ZMod 2) := by
+  simp only [isUnit_iff_ne_zero]
+  decide
+
+/-- §4.1 for `SL₂`: the weights `2` and `3` have `n = 3` and `n = 4`. In characteristic `2` the
+second is admissible and the first is not. -/
+example : binomialProduct 3 = 2 ∧ binomialProduct 4 = 9 := by decide
+
+variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
+  [Finite ι] [P.IsCrystallographic] [P.IsReduced] [P.flip.IsReduced]
+
+/-- §4.1: `s_α • 0 = -α` for `α` simple. No half sum of roots is needed. -/
+theorem dotReflection_zero {i : ι} (hi : i ∈ b.support) : dotReflection P b i 0 = -P.root i := by
+  simp [dotReflection, shiftedPairing_of_mem_support P b hi]
+
+/-- §0.11: `n_β(0)` is the height of the coroot and not of the root. In type `B₂` let `α` be the
+long simple root and `β` the short one. The short root `γ = α + β` has height `2`, but
+`γ^∨ = 2 α^∨ + β^∨`, so `n_γ(0) = 3`. -/
+example {i j k : ι} (hi : i ∈ b.support) (hj : j ∈ b.support)
+    (hk : P.root k = P.root i + P.root j) (hk' : P.coroot k = 2 • P.coroot i + P.coroot j) :
+    b.height k = 2 ∧ shiftedPairing P b 0 k = 3 := by
+  have h₁ := b.height_add_zsmul (i := i) (j := j) (k := k) (z := 1) (by rw [hk, one_smul])
+  have h₂ := b.flip.height_add_zsmul (i := j) (j := i) (k := k) (z := 2) (by
+    change P.coroot k = P.coroot j + (2 : ℤ) • P.coroot i
+    rw [hk']
+    module)
+  have hi' : b.flip.height i = 1 := b.flip.height_one_of_mem_support hi
+  have hj' : b.flip.height j = 1 := b.flip.height_one_of_mem_support hj
+  rw [b.height_one_of_mem_support hi, b.height_one_of_mem_support hj] at h₁
+  rw [hi', hj'] at h₂
+  simp [shiftedPairing, h₁, h₂]
+
+open AlgebraicGeometry TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.ProjectiveBundles in
+/-- §1.1: `𝒪(-1)` on a bundle of projective lines has no direct images. -/
+example {Y : Scheme.{u}} (W : FiniteLocallyFreeSheaf.FixedRank Y 2) (q : ℕ) :
+    Limits.IsZero (((projectiveBundle.projection Y W.obj.obj).higherDirectImage q).obj
+      (projectiveBundle.twistingSheaf Y W.obj.obj (-1)).obj) :=
+  (hasFibreDegree_twistingSheaf W (-1)).isZero_higherDirectImage q
+
+/-- `B⁻` against `B⁺`: the Borel subgroup in Tau Ceti's standard pinning of `GL_{r+1}` is upper
+triangular, with the roots `ε_i - ε_j` for `i < j`. In `IsNegativeBorel` it needs the base opposite
+to the usual one, for which a weight is dominant if its entries increase. -/
+example {R : Type u} [CommRing R] [Nontrivial R] [ConnectedSpace (PrimeSpectrum R)] (r : ℕ)
+    (p : GeneralLinear.DiagonalRootIndex.{u} (r + 1)) :
+    (GeneralLinear.standardPinning R r).torus.IsPositiveRoot
+        (GeneralLinear.standardPinning R r).borel
+        ((GeneralLinear.diagonalRootDatum (r + 1)).root p) ↔ p.val.1.down < p.val.2.down := by
+  rw [GeneralLinear.standardPinning_torus, GeneralLinear.standardPinning_borel]
+  exact GeneralLinear.isPositiveRoot_diagonalRoot_iff_lt p
+
+variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R} [Algebra.FiniteType R H]
+  [Algebra.Smooth R H] [ConnectedSpace (PrimeSpectrum R)] {r : ℕ} {G : Pinning R H r}
+  {N' : Type*} [AddCommGroup N'] {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N'} {b' : Φ.Base}
+  [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced]
+
+/-- §4.5: `R¹ ind (-α) ≅ ind 0` for `α` simple, over every `R`. With `B⁺` in place of `B⁻`, or with
+the opposite sign in the shift, the weight on the left would be `α`. -/
+example (hb : IsNegativeBorel G b') {i : ι} (hi : i ∈ b'.support)
+    {χ ψ : GroupLike R (CommHopfAlgCat.quotient H G.borel)} (hχ : HasWeight G χ 0)
+    (hψ : HasWeight G ψ (-Φ.root i)) :
+    Nonempty ((derivedInduction (restriction G.borel) 1).obj (characterComodule ψ) ≅
+      (derivedInduction (restriction G.borel) 0).obj (characterComodule χ)) :=
+  (derivedInduction_dotReflection hb hi (d := 0) (by simp) (by simp) hχ
+    (by rwa [dotReflection_zero Φ b' hi])).1 0
+
+end Checks
 
 end TauCetiRoadmap.HomogeneousBorelWeilBott

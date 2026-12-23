@@ -711,7 +711,6 @@ the diagonal is not in these sources.
 Let `p : X → Y` be a `ℙ¹`-fibration, `g : Y → S` a morphism and `L` a line bundle on `X` of fibre
 degree `d ≥ −1`. Prove:
 
-
 - If `d = −1`, all `R^q(gp)_*L` vanish.
 - If `d ≥ 0` and the `binom(d, i)` are invertible on `Y`, then `θ_L` gives natural isomorphisms
   `R^{q+1}(gp)_*(L ⊗ ω^{d+1}) ≅ R^q(gp)_*L` for all `q ≥ 0`, and `(gp)_*(L ⊗ ω^{d+1}) = 0`.
@@ -1094,7 +1093,6 @@ every `𝒫`:
 - *Minimal weights.* Let `μ` be a dominant weight such that no dominant weight is smaller, for example
   `μ = 0`. Then the conclusion of Bott's theorem holds for `w • μ`, for every `w`, every `S` and every `𝒫`.
 - *Duality.* For `d = ⟨λ, α^∨⟩ ≥ 0`, `R¹p_{α*}𝓛(−λ − α) ≅ (p_{α*}𝓛(λ))^∨` over every `S`.
-
 
 The second statement contains the first, and for admissible `λ` it is §4.3, which does not use Kempf's
 theorem.
