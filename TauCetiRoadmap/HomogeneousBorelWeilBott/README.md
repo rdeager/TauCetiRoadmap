@@ -22,9 +22,10 @@ In characteristic `p` the theorem fails. Mumford found the first line bundle on 
 nonzero cohomology groups, for `SL₃`. The dominant weights behave well in every characteristic. Kempf proved
 in 1976 that their higher cohomology vanishes, and Andersen and Haboush soon found short proofs using the
 Frobenius morphism. Demazure's argument still works for weights near `−ρ`. Andersen proved this in 1979,
-with a condition only on the positive roots where `λ + ρ` is negative. He also studied the cohomology over
-`ℤ`. In rank one he found integral maps in both directions between the two groups that Bott's theorem
-compares. Their composites are multiplication by a factorial, which shows which primes can cause trouble.
+with a condition only on the positive roots where `λ + ρ` is negative. Later work of Andersen treats the
+cohomology over `ℤ`. In rank one it gives integral maps in both directions between the two groups that Bott's
+theorem compares. Their composites are multiplication by a factorial, which shows which primes can cause
+trouble.
 
 The theorem is often used in families. Weyman states it for the flag bundles of a vector bundle in
 characteristic zero, and computes syzygies with it. Jiang extends this form to derived flag schemes of
@@ -446,7 +447,9 @@ Proposition 1.16 and Theorem 1.18, over a principal ideal domain.
 *Needs:* §0.2; ReductiveGroups §1.1; Tau Ceti `TauCeti.ComoduleCat.inducedFunctor`,
 `TauCeti.ComoduleCat.instEnoughInjectivesOfFlat`, `TauCeti.ComoduleCat.retractCofreeOfInjective`,
 `TauCeti.Comodule.inducedBaseChangeEquiv`, `TauCeti.Comodule.tensorInducedIso`,
-`CoalgHom.inducedTransHom`.
+`CoalgHom.inducedTransHom`, `CoalgHom.preservesInjectiveObjects_inducedFunctor`, and
+`CategoryTheory.Adjunction.rightDerivedTensorIdentity`, which is the tensor identity for `M` finitely
+generated and projective.
 
 **Checks.**
 
@@ -564,10 +567,13 @@ Prove:
 
 The last item is `Nat.forall_not_dvd_choose_iff` in Tau Ceti, where `c = p` is also allowed.
 
-*Sources:* Andersen (1979a), Corollary 3.2(ii), for the last item; Demazure (1968), no. 2, for a map in the
-opposite direction, which is an isomorphism when `1, …, d` are invertible.
+*Sources:* Andersen (1979a), Lemma 2.3 and Corollary 2.2(i), for the last item; Andersen and Kulkarni,
+Lemma 3.6(c), and Andersen (1983), §3, for maps over `ℤ` with the coefficients `binom(d, i)`; Demazure (1968),
+no. 2, for a map in the opposite direction, which is an isomorphism when `1, …, d` are invertible.
 
-*Needs:* Mathlib `SymmetricAlgebra`, `Nat.choose`; Tau Ceti `Nat.forall_not_dvd_choose_iff`,
+*Needs:* DerivedModuleAlgebra §0.DP.2, for `Γ^d` and its base change; Mathlib `SymmetricAlgebra`,
+`Nat.choose`; Tau Ceti `DividedPowerAlgebra.symmetricTensorEquiv`, which identifies `Γ^d` of a projective module
+with the symmetric tensors, `Nat.forall_not_dvd_choose_iff`,
 `TauCeti.binaryFormDual`, `TauCeti.binaryFormDualEquiv`,
 `TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.symmetricPower`,
 `TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.determinant`.
@@ -705,19 +711,36 @@ isomorphism only if `d!` is invertible, and then it is, up to normalization, Dem
 `θ_L` is defined over every base and is an isomorphism under a weaker condition. Some hypothesis is
 necessary: see the last Check.
 
-*Route.* The first two items are §§0.4 and 0.5. For the binary copairing let `K₁` be the kernel of
+*Route.* The first two items are §§0.4 and 0.5. By §1.1 for `pr₂`, the bundle `(L ⊠ K)(−dδ)` is the pullback of
+its restriction to `δ`, so it has a trivialization that restricts to `L ⊗ K ⊗ ω^{d} = 𝒪_X`. There is only
+one. Two of them differ by a function on `X ×_Y X` that is `1` on `δ`, and by §1.1 every such function is
+pulled back along `pr₂`. The uniqueness does not refer to a projection, so `pr₁` gives the same
+trivialization.
+
+For the binary copairing let `K₁` be the kernel of
 `pr₁^*W → pr₁^*𝒪(1)` on `ℙ(W) ×_Y ℙ(W)`. The diagonal is the zero scheme of the composite
 `K₁ → W → pr₂^*𝒪(1)`. Since `K₁ ≅ det W ⊗ pr₁^*𝒪(−1)`, this composite is a section of
-`𝒪(1, 1) ⊗ (det W)^{-1}`, and it is `x ⊗ y − y ⊗ x` up to sign. Its `d`-th power gives `c_d`, and the criterion
-is §0.12.
+`𝒪(1, 1) ⊗ (det W)^{-1}`, and it is `x ⊗ y − y ⊗ x` up to sign. Its `d`-th power gives `c_d`. Both `c_L` and this
+power generate `(L ⊠ K)(−dδ)`, so they differ by a unit of `Y`, natural in `W` and compatible with base
+change. For `W` free it is the image of its value for `ℤ²` over `ℤ`, which is `1` or `−1`. The criterion is
+§0.12.
 
-*Source:* Demazure (1968), nos. 1–2, over a base on which `1, …, d` are invertible; Weyman,
-(4.2.1)–(4.2.2), for `ℙ(W)` in characteristic zero; Andersen (1979a), Corollary 3.2, for the condition
-over a field; Andersen (1983), §3, for the two maps and their composite over `ℤ`. The construction from
-the diagonal is not in these sources.
+*Source:* For the map and the condition: Demazure (1968), nos. 1–2 with Remarks 1–2, over a base on which
+`1, …, d` are invertible; Weyman, (4.2.1)–(4.2.2), for `ℙ(W)` in characteristic zero; Andersen and Kulkarni,
+Lemma 3.6(c), over `ℤ`, where a map with the coefficients `binom(d, i)` generates the group of equivariant
+homomorphisms; Andersen (1983), §3, for the two maps and their composite over `ℤ`; Andersen (1979a),
+Corollary 2.2(i) and (iv), for the condition over an algebraically closed field of characteristic `p`. For
+the diagonal: Kleiman, Lemma 2.10, by which a line bundle trivialized along a section of `f` has no
+automorphisms if `f_*𝒪 = 𝒪` holds universally; Dhillon and Roy-Chowdhury, Lemma 7.7, for the diagonal of a
+Grassmannian over any ring as the zero scheme of a section; Bernardara, §5.2, for the diagonal of a
+Severi–Brauer scheme over a locally noetherian base. The section `c_L` and the comparison of `θ_L` with
+`c_d` are added here.
 
 *Needs:* §§0.4, 0.5, 0.12 and 1.1–1.3; Tau Ceti
-`AlgebraicGeometry.Scheme.IdealSheafData.dualSheafSection`.
+`AlgebraicGeometry.Scheme.IdealSheafData.dualSheafSection`,
+`TauCeti.AlgebraicGeometry.RigidifiedLineBundle.autSubgroup_eq_bot_of_comp_eq_id` and
+`TauCeti.AlgebraicGeometry.RigidifiedLineBundle.rigidifiedIso_eq_of_autSubgroup_eq_bot`, for the uniqueness of the
+trivialization.
 
 **Checks.**
 
@@ -783,25 +806,35 @@ proves that they are natural. Prove:
   `Sym^{d−a} W` to `Sym^d W`.
 - *Naturality.* These isomorphisms commute with isomorphisms of `W` and with every base change `Y′ → Y`. So
   they respect every linearization of `W`. For a line bundle `N` on `Y`, the identification
-  `ℙ(W ⊗ N) = ℙ(W)` carries `𝒪(1)` to `𝒪(1) ⊗ π^*N`, and the isomorphisms for `W ⊗ N` are those for `W`
-  tensored with the powers of `N`.
-- *Rank two.* For `r = 2` the kernel of `π^*W → 𝒪(1)` gives `ω_π ≅ π^*(det W) ⊗ 𝒪(−2)`, and `κ_W` is the trace of
-  §1.2, up to a universal sign to be determined and recorded.
+  `ℙ(W ⊗ N) = ℙ(W)` carries `𝒪(1)` to `𝒪(1) ⊗ π^*N`. Then `κ_{W ⊗ N}` is `κ_W` tensored with `N^{−r}`, and
+  the duality for `W ⊗ N` is that for `W` tensored with `N^{−r−d}`.
+- *Rank two.* For `r = 2` let `K₁` be the kernel of `φ : π^*W → 𝒪(1)`. The isomorphism
+  `K₁ ⊗ 𝒪(1) ≅ π^*(det W)`, `k ⊗ φ(w) ↦ k ∧ w`, and the Euler sequence give `ω_π ≅ π^*(det W) ⊗ 𝒪(−2)`. For a
+  local basis `x, y` of `W`, `d(x/y)` corresponds to `(x ∧ y) ⊗ y^{−2}`. Take the Koszul differential
+  `a ∧ b ↦ φ(a)b − φ(b)a`. Then `κ_W` is the trace of §1.2. The opposite sign in one of these two choices
+  gives minus the trace.
 
 *Route.* The terms `𝒪(−i)` with `0 < i < r` have no direct images, so the Koszul complex breaks into short
-exact sequences whose connecting maps are isomorphisms. That the pairing is perfect is local on `Y`, where
+exact sequences whose connecting maps are isomorphisms. Their composite defines `κ_W`. The differential
+`d_r` in the spectral sequence of the Koszul complex, which Tag 01XX uses, is the inverse of this composite
+up to a sign that depends only on `r`. That the pairing is perfect is local on `Y`, where
 `W` is free and Tau Ceti has the statement for the cohomology of projective space. The statement on
 multiplication is associativity of the product. Every map is defined without a choice of basis, which gives
 naturality for isomorphisms, and the cup product and the connecting maps commute with base change. In rank
-two the ratio of the two trace maps is a unit on `Y`, natural in `W`. For the universal case
-`Y = Spec ℤ`, `W = ℤ²` it is `1` or `−1`.
+two the ratio of the two trace maps is a unit on `Y`, natural in `W`, so it is enough to compute it for `W`
+free with basis `x, y`. Lift the section `1` of `𝒪` to `x ⊗ x^{−1}` where `x ≠ 0` and to `y ⊗ y^{−1}` where
+`y ≠ 0`. In the residue sequence of the section `x = 0`, lift `1` to `0` and to `dz/z` with `z = x/y`. In both
+cases the second lift minus the first is `(x ∧ y) ⊗ (xy)^{−1}`.
 
-*Source:* Stacks Project, Lemma 30.8.4 (Tag 01XX), for the formula and the pairing.
+*Source:* Stacks Project, Lemma 30.8.4 (Tag 01XX), for the formula, its proof by the Koszul complex, and
+the compatibility with base change and with isomorphisms of `W`. The explicit maps, the statement on
+multiplication, the twist by `N` and the comparison with the trace are added here.
 
 *Needs:* §§0.1, 0.3 and 1.2; SchemeKTheoryOperations §5.3; Tau Ceti
 `TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle.symmetricPowerIsoPushforwardTwistingSheaf`,
-`Module.Basis.bijective_cohomologyMul_flip`,
-`TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso`.
+`TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso` and, for `W` free,
+`Module.Basis.bijective_cohomologyMul_flip`, `TauCeti.SymmetricAlgebra.cohomologyMul_mul` and
+`Module.Basis.cohomologyTopTrace`.
 
 **Checks.**
 
@@ -885,7 +918,9 @@ module on `G/H` is a module on `G` linearized for `G × H`. By the same statemen
 `G`-torsor `G → Spec R`, this is an `R`-module with an action of `H`.
 
 For representations of rank one, `H = B⁻` or `Q` and `R` a field, this is SchubertGeometry §3.1, which
-also determines when two linearizations have the same underlying line bundle.
+also determines when two linearizations have the same underlying line bundle. For a parabolic subgroup over a
+field and `V` of finite dimension, AutomorphicBundles §0.5 constructs `𝓔(V)` with its functoriality and
+tensor structure. The equivalence is proved here, for every `H`.
 
 *Needs:* §§0.7, 0.8 and 2.2; AutomorphicBundles §0.4; EquivariantIntersectionTheory §1.4, for invertible
 modules.
@@ -1105,7 +1140,8 @@ The isomorphisms depend on the chosen reduced word. No independence is claimed.
 §0.11, since §4.1 keeps `D⁻` invertible along them.
 
 *Source:* Demazure (1968), no. 6, for the second statement over `ℚ`; Andersen (1979a), Corollary 3.2(ii), and
-(1979b), Theorems 2.3(ii) and 2.9, over a field of characteristic `p`.
+(1979b), Theorems 2.3(ii) and 2.9, over a field of characteristic `p`; Andersen and Kulkarni, §3.6, for the
+long exact sequence over `ℤ` whose third term is the cohomology of the cokernel of `θ`.
 
 *Needs:* §§0.11, 1.5, 2.5, 3.2 and 4.1.
 
@@ -1189,28 +1225,48 @@ the first by §4.2. Duality is §1.3.
 
 For sharpness, put `μ = s_α • λ`. By §1.3, `R¹p_{α*}𝓛(λ)` is attached to a Weyl module of the Levi subgroup
 of `P_α`. If `D⁻(λ) = 0` in `k`, it is not simple. So it has a simple submodule of highest weight
-`ν = μ − iα` with `i > 0`, and `ν` is dominant for `G`. Hence `H¹(G/B⁻, 𝓛(λ))` contains `L(ν)`, and the
-socle of `∇(μ)` is `L(μ)`.
+`ν = μ − iα` with `i > 0`, and `ν` is dominant for `G`. Evaluation is a map `∇(ν) → ind_{B⁻}^{P_α} ν` of
+representations of `P_α`. Its restriction to `L(ν)` has as image the simple submodule of `ind_{B⁻}^{P_α} ν`,
+because the weight space of `ν` generates `L(ν)` as a representation of `P_α`. So there is a nonzero map
+`L(ν) → R¹ind_{B⁻}^{P_α} λ`, and by reciprocity a nonzero map from `L(ν)` to
+`ind_{P_α}^G(R¹ind_{B⁻}^{P_α} λ) = H¹(G/B⁻, 𝓛(λ))`. Hence `H¹(G/B⁻, 𝓛(λ))` contains `L(ν)`, and the socle of
+`∇(μ)` is `L(μ)`.
 
 For minimal weights work first over a field. Let `κ` be a weight with `d = ⟨κ, α^∨⟩ ≥ 0`. The kernel and the
-cokernel of `θ` for `𝓛(κ)` come from representations of `P_α` with weights `κ − iα`, `0 < i < d`, so their
-cohomology is built from that of the `𝓛(κ − iα)`. Let `κ⁺ + ρ` be the dominant conjugate of `κ + ρ`. The
+cokernel of `θ` for `𝓛(κ)` come from representations of `P_α` with weights `κ − iα`, `0 < i < d`. Their
+pullbacks to `G/B⁻` have the same cohomology and are filtered by the `𝓛(κ − iα)`, so their cohomology is
+built from that of the `𝓛(κ − iα)`. Let `κ⁺ + ρ` be the dominant conjugate of `κ + ρ`. The
 weight `κ − iα + ρ` lies inside the segment from `κ + ρ` to its reflection, so `(κ − iα)⁺ < κ⁺`. It follows
 that every constituent `L(ν)` of the cohomology of `𝓛(κ)` has `ν ≤ κ⁺`, by induction on `κ⁺` and then on the
 number of `β ∈ Φ⁺` with `n_β(κ) < 0`. If there is no such `β`, either `κ` is dominant and Kempf's theorem leaves
 only `∇(κ)`, or `⟨κ, α^∨⟩ = −1` for a simple `α` and the cohomology vanishes. Otherwise `n_α(κ) < 0` for a simple
 `α`, and `θ` for `𝓛(s_α • κ)` gives the step. If `κ⁺ = μ` is minimal, the
-kernel and the cokernel therefore have no cohomology, and `θ` induces isomorphisms on cohomology. This holds
-over every field, so it holds over `ℤ` with free cohomology, and §2.6 carries it to every `S`.
+kernel and the cokernel therefore have no cohomology, and `θ` induces isomorphisms on cohomology.
 
-*Source:* Snowden and Wiles, §3.1, for dominant weights and split `G` over a connected locally Noetherian
-base with `𝒫 = G`. For the second statement: Andersen (1979b), Corollary 2.4(ii), over a field of
-characteristic `p`, if `−p ≤ n_β(λ)` for the negative values. For sharpness: Andersen (1979a), Corollary 2.2
-and Theorem 3.5, which find the socle of `H¹(G/B, 𝓛(λ))` over an algebraically closed field. For minimal
-weights the argument is Andersen's, from his proof of the strong linkage principle; see his survey, §5.1,
-Proposition 5.5 and the first step of the induction for Theorem 5.1.
+Over `ℤ` the map `θ` for `𝓛(κ)` comes from a map `R¹ind_{B⁻}^{P_α}(s_α • κ) → ind_{B⁻}^{P_α} κ` with the
+entries `±binom(d, i)`. It is injective, and its cokernel `Q` is a finite representation of `P_α` with
+weights `κ − iα`, `0 < i < d`. As a representation of `B⁻`, `Q` has a filtration whose quotients are of
+dimension one over some `𝔽_p`, with weight `κ − iα`. If `κ⁺ = μ`, these have no cohomology by the case of a
+field, so `𝓔(Q)` has none, and `θ` induces isomorphisms on cohomology over `ℤ`. After `ℓ(w)` such steps
+Kempf's theorem gives `H^{ℓ(w)}(𝓛(w • μ)) ≅ ∇_ℤ(μ)` over `ℤ`, and zero in the other degrees. All of these are
+free, so §2.6 carries the result to every `S`.
 
-*Needs:* §§1.3–1.5, 2.5–2.6, 3.2 and 4.1–4.2; SchubertGeometry §§5.5–5.6; ReductiveGroups §10B.
+*Source:* For dominant weights: Andersen and Kulkarni, Theorem 3.4, over `ℤ`, and Snowden and Wiles, §3.1,
+over a connected locally Noetherian base, both with `𝒫 = G`; Franjou and van der Kallen, Proposition 16, for
+the base change of `∇_ℤ(μ)` to every ring if `G` is semisimple. For the second statement: Andersen (1979b),
+Corollary 2.4(ii), over a field of characteristic `p`, if `−p ≤ n_β(λ)` for the negative values, and Theorem
+2.9, with (1979a), Corollary 3.2(ii), for one reflection with `−n_α(λ) = c p^k`; Andersen (1983),
+Propositions 3.2 and 4.1, for the homomorphisms over `ℤ_(p)`. For sharpness: Andersen (1979a), Corollary 2.2
+and Theorem 3.5, which find the socle of `H¹(G/B, 𝓛(λ))` over an algebraically closed field; the argument
+above is that of Andersen's survey, Theorem 5.8 and Remark 5.9, and Garibaldi, Guralnick and Nakano, Proposition
+3.3, treat the restriction of `L(ν)` to a Levi subgroup over every field. For minimal weights: Andersen
+(1983), (2.4), over an algebraically closed field of characteristic `p`, and Corollary 2.6(iv), for `−2ρ`
+over `ℤ`. The argument is from Andersen's proof of the strong linkage principle; see the survey, §5.1, Proposition
+5.5 and the first step of the induction for Theorem 5.1. Andersen and Kulkarni, Lemma 3.6 and (3.3)–(3.5),
+describe `θ` and its cokernel `Q` over `ℤ`.
+
+*Needs:* §§0.12, 1.3–1.5, 2.5–2.6, 3.2 and 4.1–4.2; SchubertGeometry §§5.5–5.6; ReductiveGroups §§1.1 and
+10B.
 
 **Checks.**
 
@@ -1233,8 +1289,8 @@ Prove:
 
 - `𝒫 → 𝒫/Q` is a `Q`-torsor. It induces an `L`-torsor `𝒫_L` on `𝒫/Q`, and `𝒫/B⁻` is the full flag
   bundle `𝒫_L/B_L⁻` with `B_L⁻ = B⁻/U`. The line bundles `𝓛(λ)` agree.
-- For `β` a root of `L`, `⟨ρ, β^∨⟩` is the same for `G` and for `L`. So if `λ` is admissible for `G` it
-  is admissible for `L`.
+- For `β` a root of `L`, `⟨ρ, β^∨⟩` is the same for `G` and for `L`. So if `λ` is admissible for `G`, then
+  every `w • λ` with `w ∈ W` is admissible for `L`.
 - Let `λ` be dominant for `L` and put `V_Q(λ) = ind_{B⁻}^Q λ` over `ℤ`. This is `∇_L(λ)` inflated to `Q`.
   Over every `S`, `π_*𝓛(λ) ≅ 𝓔(V_Q(λ))` and `R^q π_*𝓛(λ) = 0` for `q > 0`.
 
@@ -1323,11 +1379,19 @@ subgroup of `Q_i` and for which `D⁻(λ_i)` is invertible on `S_i`. Prove:
 
 The group `Aut_G(𝒫)` of §3.1 is an example, with `X = 𝒫/Q`. There §5.2 also describes the direct image.
 
-*Route.* §5.2 gives the statements over each `S_i`. In particular the fibre of `X` over a point of `S` has
-at most one nonzero cohomology group with values in `F`. Its degree and its dimension do not depend on `i`,
-so the first statement follows. The rest descends along the cover by §0.1, and the linearization by §0.7.
+*Route.* §5.2 gives the statements over each `S_i`. There all direct images of `F` are locally free and `F`
+is flat, so by §0.6 their formation commutes with every base change. In particular the fibre of `X` over a
+point of `S` has at most one nonzero cohomology group with values in `F`. Its degree and its dimension do
+not depend on `i`, so the first statement follows. The rest descends along the cover by §0.1, and the
+linearization by §0.7.
 
-*Needs:* §§0.1, 0.7, 3.1 and 5.2; SchubertGeometry §1.0; ReductiveGroups §§9D.4–9D.5.
+*Source:* Demazure (1968), no. 2 with Remark 1, for one reflection on a Severi–Brauer scheme of relative
+dimension one, by descent for the flat topology; Ananyevskiy and Samokhin, §2.3, for the direct image along
+`𝒫/Q → S` of a bundle attached to an equivariant bundle on `G/Q`, for `S` smooth over a field. For the
+representations of a group over a field that is not split, see Tits, Théorème 3.3: a dominant weight
+fixed by the Galois group belongs to a representation over a central division algebra.
+
+*Needs:* §§0.1, 0.6, 0.7, 3.1 and 5.2; SchubertGeometry §1.0; ReductiveGroups §§9D.4–9D.5.
 
 **Checks.**
 
@@ -1415,9 +1479,10 @@ For admissible `λ`, §§4.2–4.3 give `H^N(G/B⁻, 𝓛(w₀ • λ)) ≅ ∇(
 head `L(λ)`, `∇(λ)` has simple socle `L(λ)`, and `L(λ)` occurs once in each. If the two are isomorphic they
 are both `L(λ)`.
 
-*Source:* H. H. Andersen's survey, §4.1, for the first statement; Andersen (1983), Proposition 2.10, for the
-pairing over `ℤ`. The second statement also follows from Jantzen's sum formula, whose terms cancel in pairs if
-`λ` is admissible. Andersen (1983) proves that formula for every `p`.
+*Source:* H. H. Andersen's survey, §4.1, for the first statement, and Andersen and Kulkarni, §3.4, for it
+over `ℤ`; Andersen (1983), Proposition 2.10, for the pairing over `ℤ`. The second statement also follows
+from Jantzen's sum formula, whose terms cancel in pairs if `λ` is admissible. Andersen (1983) proves that
+formula for every `p`.
 
 *Needs:* §§0.3, 0.7, 2.5, 3.1 and 4.1–4.3; SchemeAndStackFoundations §§2.6 and 2.20; ReductiveGroups
 §§9D.4 and 10B.
@@ -1447,6 +1512,9 @@ than one of its members. Suppose that every `λ ∈ Λ` is admissible on `S`. Pu
 
 - *Equivalence.* `V ↦ (E_λ)` is an equivalence from these representations to families, indexed by `Λ`, of
   locally free `𝒪_S`-modules of finite rank. It is exact and commutes with every base change.
+- *Splitting.* If `S` is affine, every short exact sequence of such representations splits. If `S` is the
+  spectrum of a field or of a Dedekind domain, the kernel of every homomorphism between two of them is a
+  direct summand, as a representation.
 - *Fields.* If `S = Spec k` for a field `k`, then `V` is a direct sum of modules `∇(λ)`, absolutely simple,
   with multiplicities determined by the character of `V`. It is the reduction of a representation of `G` on
   a finite free `ℤ`-module.
@@ -1454,29 +1522,59 @@ than one of its members. Suppose that every `λ ∈ Λ` is admissible on `S`. Pu
   every such representation over `A/I` lifts to `A`, uniquely up to isomorphism.
 - *A bound.* Call a dominant weight `λ` *`p`-small* if `⟨λ + ρ, β^∨⟩ ≤ p` for every positive root `β`. Then
   `λ` is admissible over every field of characteristic `p`, and every smaller dominant weight is `p`-small.
-  Let `‖V‖` be the largest `|⟨ν, β^∨⟩|` for `ν` a weight of `V` and `β` a root and, if `Φ` is not empty, let
-  `h(Φ)` be the largest Coxeter number of a component. If `p ≥ ‖V‖ + h(Φ) − 1`, all dominant weights of `V`
-  are `p`-small.
+  If `Φ` is empty, every weight is `p`-small. Otherwise let `‖V‖` be the largest `|⟨ν, β^∨⟩|` for `ν` a weight
+  of `V` and `β` a root, and let `h(Φ)` be the largest Coxeter number of a component. If
+  `p ≥ ‖V‖ + h(Φ) − 1`, all dominant weights of `V` are `p`-small.
+- *Levi subgroups.* Let `L` be as in §5.1, `λ` dominant and `p`-small, and `w ∈ W` such that `w • λ` is
+  dominant for `L`. Then `w • λ` is `p`-small for `L`. So the statements above hold for `L` and the
+  representations of `L` with such highest weights.
 
-*Route.* Over `ℤ[1/D(λ)]` the canonical map is an isomorphism, because it is one modulo every prime by §7.1.
-Let `λ` be a maximal weight of `V`. The projection `V → V_λ` commutes with `B⁻` and gives
-`V → ∇_S(λ) ⊗ V_λ`. The same construction for `V^∨` gives `Δ_S(λ) ⊗ V_{w₀λ} → V`. The composite is the
-canonical map tensored with a map `V_{w₀λ} → V_λ`, which is an isomorphism, as one sees on the weight `w₀λ`.
-So `∇_S(λ) ⊗ V_λ` is a direct summand, and the complement has fewer dominant weights. The homomorphisms
-between the `∇_S(λ)` are computed by reciprocity and duality. A dominant weight `ν ≤ λ` satisfies
-`⟨ν, θ^∨⟩ ≤ ⟨λ, θ^∨⟩` for the highest coroot `θ^∨` of each component, and `⟨ρ, β^∨⟩` is the height of `β^∨`,
-which is at most `h(Φ) − 1`.
+*Route.* By reciprocity `Hom_G(Δ_ℤ(λ), ∇_ℤ(λ)) = Hom_{B⁻}(Δ_ℤ(λ), λ)`, and this is the dual of the weight space
+`Δ_ℤ(λ)_λ ≅ ℤ`. A generator is an isomorphism on the weight spaces of `λ`. It is the canonical map, defined
+over `ℤ` for every dominant `λ`. Over `ℤ[1/D(λ)]` it is an isomorphism, because it is one modulo every prime
+by §7.1.
 
-*Source:* Polo and Tilouine, §1.9, for `p`-small weights: `Δ(λ)` is simple over `𝔽_p`, and all admissible
-lattices agree over `ℤ_(p)`. Snowden and Wiles, §§3.2–3.3, for complete reducibility when `p` is large.
+For the decomposition let `λ` be an element of `Λ` with `⟨λ, 2ρ^∨⟩` largest, and `B⁺` the Borel subgroup with
+roots `Φ⁺`. Then no weight of `V` is larger than `λ`. So the projection `V → V_λ` commutes with `B⁻`, and `B⁺`
+acts on `V_λ ⊆ V` through `λ`. By reciprocity for `B⁻` and for `B⁺` they give maps `b : V → ∇_S(λ) ⊗ V_λ` and
+`a : Δ_S(λ) ⊗ V_λ → V` that are isomorphisms on the weight spaces of `λ`. A map from `Δ_S(λ) ⊗ V_λ` to
+`∇_S(λ) ⊗ V_λ` is determined by its value on the weight `λ`, so `b ∘ a` is the canonical map tensored with an
+automorphism of `V_λ`. It is an isomorphism, and `V` is the direct sum of the image of `a`, which is
+isomorphic to `∇_S(λ) ⊗ V_λ`, and the kernel of `b`. The dominant weights of the kernel lie in `Λ ∖ {λ}`, and
+one concludes by induction on `Λ`.
 
-*Needs:* §§0.11, 4.1, 4.3 and 7.1; ReductiveGroups §§1.1, 7.2 and 10B.
+The homomorphisms between the `∇_S(λ)` are computed by reciprocity and duality. A dominant weight `ν ≤ λ`
+satisfies `⟨ν, θ^∨⟩ ≤ ⟨λ, θ^∨⟩` for the highest coroot `θ^∨` of each component, and `⟨ρ, β^∨⟩` is the height of
+`β^∨`, which is at most `h(Φ) − 1`. For `β` a root of `L`, `⟨w • λ + ρ, β^∨⟩ = ⟨λ + ρ, (w^{-1}β)^∨⟩ ≤ p`.
+
+The equivalence turns a short exact sequence into short exact sequences of locally free modules, and these
+split over an affine base. Over a Dedekind domain the image of a homomorphism `V → V′` is finitely generated
+and torsion-free, so it is locally free, and its weights are weights of `V`. So the sequence with the kernel
+and the image splits.
+
+*Source:* For the maps `a` and `b`: Franjou and van der Kallen, Propositions 17, 20 and 21, over every
+commutative ring and for `G` semisimple, where Proposition 21 is the universal property of `Δ(λ)`. For the
+canonical map: Andersen and Kulkarni, Proposition 2.1(a), which gives `Hom(Δ_ℤ(λ), ∇_ℤ(λ)) = ℤ`, and
+Andersen (1983), Lemma 4.4 and Proposition 4.7, over `ℤ_(p)`. There the image of the map modulo `p` is
+`L(λ)`, and the map has an inverse up to a factor `p^m`, with `m = 0` exactly when `D(λ)` is prime to `p`.
+Polo and Tilouine, §§1.9–1.10, for `p`-small weights: `Δ(λ)` is simple over `𝔽_p`, all admissible lattices
+agree over `ℤ_(p)`, and there are no nontrivial extensions between the `Δ(λ)`. Lan and Suh, Remark 2.30, for
+the weights `w • λ` of a Levi subgroup, and Lemma 3.16, for the splitting of a homomorphism. Snowden and
+Wiles, §§3.2–3.3, for complete reducibility when `p` is large.
+
+*Needs:* §§0.9, 0.11, 4.1, 4.3, 5.1 and 7.1; ReductiveGroups §§1.1, 7.2 and 10B; Tau Ceti
+`TauCeti.ComoduleCat.inducedAdjunction`, `TauCeti.Comodule.tensorInducedIso` and
+`BialgHom.lTensor_coact_eq_tmul_one_of_forall_pairing_le`, which shows that `B⁺` acts on `V_λ` through `λ` if
+`⟨λ, 2ρ^∨⟩` is largest among the weights of `V`.
 
 **Checks.**
 
 - `GL_n` and `V = End(kⁿ)`, `n ≥ 2`: the dominant weights are `p`-small for `p ≥ n + 1`, and then `V` is the
   sum of the scalars and the simple module of trace-zero matrices. For `p = n` the scalars have trace zero
   and `V` is not semisimple. So the bound cannot be lowered.
+- `Sp_{2r}` and `V` the `m`-th tensor power of the standard representation, `m ≥ 1`: here `‖V‖ = m` and
+  `h(Φ) = 2r`. The weight `mε_1` has `⟨mε_1 + ρ, θ^∨⟩ = m + 2r − 1`. So the dominant weights of `V` are
+  `p`-small exactly when `p ≥ m + 2r − 1`, as in the bound.
 - *Weights that are not `p`-small.* For `SL₂` and `p = 2` the weights `1` and `3` are admissible, so
   `Λ = {1, 3}` is allowed. For `p = 3` the weight `8` is admissible, but the smaller weight `6` is not, so
   no `Λ` contains `8`.
@@ -1505,7 +1603,9 @@ smaller than these, are admissible over `k`. By §7.2 it is enough that the domi
 coroot on which `λ` is positive to the highest coroot `θ^∨` shows that the sum is at least
 `⟨λ, θ^∨⟩ + h(Φ) − 2`. So `⟨λ + ρ, θ^∨⟩ ≤ dim ∇_K(λ)`. In general apply this to each component. If a
 component acts trivially on one constituent, another constituent gives `dim V_K ≥ h` for its Coxeter number
-`h`.
+`h`. So `⟨ν, θ^∨⟩ ≤ dim V_K − h + 1` for every weight `ν` of `V`. The weights of `End(V)` are differences of two
+weights of `V`. Hence a dominant weight `ν` of `End(V)` satisfies
+`⟨ν + ρ, θ^∨⟩ ≤ 2(dim V_K − h + 1) + h − 1 ≤ 2 dim V_K − 1`, because `h ≥ 2`.
 
 *Source:* Snowden and Wiles, Proposition 3.5, who take `p` large; Polo and Tilouine, §1.9.
 
@@ -1554,6 +1654,17 @@ weights are `l`-small. If no simple factor acts trivially on a representation of
 explicit bound. The passage from the group scheme to its group of `ℤ_l`-points, and the choice of the
 primes, stay in that roadmap. Its §1.21, on residual irreducibility at a set of primes of density one, uses
 §1.20.
+
+**AutomorphicBundlesPartII §5.3** uses `p`-small weights `μ` of a group `G₁`, and the weights `w • μ` of its
+Levi subgroup `M₁` in the dual BGG complex. Let `G₁` be connected, for example `GSp₄`. By §§7.1–7.3 the
+representation of highest weight `μ` over `ℚ` has only one stable `ℤ_(p)`-lattice up to multiples, and the
+same holds for `M₁` and `w • μ`. So `Δ`, `∇` and the lattices constructed with Young symmetrizers are
+isomorphic there, and they have simple reductions. §7.2 also splits the homomorphisms between tensor powers
+that Lan and Suh use in Lemma 3.16. An even orthogonal factor `O_{2r}` is not connected. Layer 7 then
+applies to `SO_{2r}`, and since `p` is odd, the mean of a splitting and its conjugate by a reflection is a
+splitting for `O_{2r}`. The complex itself belongs to AutomorphicBundles Layer 9. In
+AutomorphicBundlesPartII §1.2 the coefficients are the `∇_ℤ(κ)` of a Levi subgroup, and §4.5 proves that
+these are free and commute with base change.
 
 SchubertGeometry §3.3 can use §§1.5 and 3.2 for its relative `ℙ¹` direct images, and LieGroups
 §§8.6–8.7 can use Layers 1 and 4 for the shift. AutomorphicBundles can use §§2.1–2.5 for its
@@ -1620,15 +1731,19 @@ coefficients.
   `TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso`, and vanishing for affine
   morphisms `AlgebraicGeometry.Scheme.Hom.isZero_higherDirectImage_succ_of_isAffineHom`.
 - Right derived functors: acyclic objects, `CategoryTheory.Functor.rightDerivedObjIsoOfAcyclicResolution`,
-  `CategoryTheory.Functor.rightDerivedCompObjIsoOfRightAcyclic` and
-  `CategoryTheory.Functor.rightDerivedPrecompIsoOfAdapted`.
+  `CategoryTheory.Functor.rightDerivedCompObjIsoOfRightAcyclic`,
+  `CategoryTheory.Functor.rightDerivedPrecompIsoOfAdapted` and
+  `CategoryTheory.Adjunction.rightDerivedTensorIdentity`.
 - Base change for complexes: `HomologicalComplex.homologyBaseChange_bijective_of_flat_quotient`.
-- Comodules: `TauCeti.ComoduleCat` with `inducedFunctor`, enough injectives for flat coalgebras,
-  `retractCofreeOfInjective`, and base change, transitivity and the tensor identity for induction.
+- Comodules: `TauCeti.ComoduleCat` with `inducedFunctor` and `inducedAdjunction`, enough injectives for flat
+  coalgebras, `retractCofreeOfInjective`, and base change, transitivity and the tensor identity for induction.
+- Vectors of highest weight: `BialgHom.lTensor_coact_eq_tmul_one_of_forall_pairing_le`.
 - Torsors: `CategoryTheory.GrothendieckTopology.IsTorsor` for a group object, and the quotient by a subgroup
   in `CommHopfAlgCat`.
 - Effective Cartier divisors: `AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier` with
   `dualSheafSection` and conormal sheaves, and the divisor of a section of a smooth curve.
+- Line bundles trivialized along a section:
+  `TauCeti.AlgebraicGeometry.RigidifiedLineBundle.autSubgroup_eq_bot_of_comp_eq_id`.
 - `TauCeti.SchemeAction.LinearizedModules`.
 - `TauCeti.AlgebraicGeometry.projectiveLine.cohomologyOneDifferentialsLinearEquiv`.
 - Subgroups attached to a cocharacter: `TauCeti.Cocharacter.parabolicDefiningHopfIdeal`,
@@ -1636,6 +1751,9 @@ coefficients.
 - The cobar resolution, `TauCeti.Comodule.quasiIso_toCobarResolution`.
 - `RootPairing.latticeDotAction` with `RootPairing.latticeDotAction_ofIdx_eq_self_iff`.
 - `Nat.forall_not_dvd_choose_iff`, and `TauCeti.binaryFormDual` with `TauCeti.binaryFormDualEquiv`.
+- Divided powers as symmetric tensors: `DividedPowerAlgebra.symmetricTensorEquiv`.
+- Cohomology of projective space over a ring: `Module.Basis.bijective_cohomologyMul_flip`,
+  `TauCeti.SymmetricAlgebra.cohomologyMul_mul` and `Module.Basis.cohomologyTopTrace`.
 - On a projective bundle: `symmetricPowerIsoPushforwardTwistingSheaf` and
   `isZero_higherDirectImage_projection_of_rank_le`, in the namespace
   `TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle`.
@@ -1672,6 +1790,10 @@ tori, Borel subgroups and splitting on an étale cover; §9D.8, twisted
 forms; §10B, the modules `∇(λ)` and `Δ(λ)`, their
 socles, heads and characters.
 
+### From DerivedModuleAlgebra
+
+§0.DP.2, the homogeneous divided powers `Γ^d` and their base change.
+
 ### From SchemeKTheoryOperations
 
 §5.3, direct images of the twisting sheaves on a projective bundle and their base change, and the Koszul
@@ -1699,8 +1821,11 @@ comparison only.
 
 - T. Alexandre, [*Positivity, plethysm and hyperbolicity of Siegel
   varieties*](https://arxiv.org/abs/2206.05804v4), arXiv:2206.05804v4, Proposition 5.10, pp. 26–27.
+- A. Ananyevskiy and A. Samokhin, [*Semiorthogonal decompositions for families of twisted flag
+  varieties*](https://arxiv.org/abs/2609.05203v1), arXiv:2609.05203v1, §2.3, pp. 11–13.
 - H. H. Andersen, *The first cohomology group of a line bundle on G/B*, Invent. Math. **51** (1979),
-  287–296, §§1–3. Cited as (1979a).
+  287–296, §§1–3, above all Corollary 1.3, Corollary 2.2, Lemma 2.3, Corollary 3.2 and Theorem 3.5. Cited as
+  (1979a).
 - H. H. Andersen, [*Cohomology of line bundles on G/B*](http://www.numdam.org/item?id=ASENS_1979_4_12_1_85_0),
   Ann. Sci. École Norm. Sup. (4) **12** (1979), 85–100, §2. Cited as (1979b).
 - H. H. Andersen, *The Frobenius morphism on the cohomology of homogeneous vector bundles on G/B*, Ann. of
@@ -1710,8 +1835,16 @@ comparison only.
   groups*](http://www.numdam.org/item?id=ASENS_1983_4_16_4_495_0), Ann. Sci. École Norm. Sup. (4) **16**
   (1983), 495–528, §§1–4. Cited as (1983).
 - H. H. Andersen, [*Representation theory via cohomology of line bundles*](https://arxiv.org/abs/2201.01052v1),
-  arXiv:2201.01052v1, §§2–5. A survey, used here for the history and for the proof of the strong linkage
-  principle.
+  arXiv:2201.01052v1, §§2–5. A survey, used here for the history, for the proof of the strong linkage
+  principle and for Theorem 5.8.
+- H. H. Andersen and U. Kulkarni, [*Sum formulas for reductive algebraic
+  groups*](https://arxiv.org/abs/math/0612768v1), Adv. Math. **217** (2008), 419–447,
+  [doi:10.1016/j.aim.2007.07.002](https://doi.org/10.1016/j.aim.2007.07.002), Proposition 2.1 and §§3.4–3.6. The
+  numbering is that of arXiv:math/0612768v1.
+- M. Bernardara, [*A semiorthogonal decomposition for Brauer–Severi
+  schemes*](https://arxiv.org/abs/math/0511497v1), Math. Nachr. **282** (2009), 1406–1413,
+  [doi:10.1002/mana.200610826](https://doi.org/10.1002/mana.200610826), Lemma 2.4 and §5.2. The numbering is
+  that of arXiv:math/0511497v1.
 - R. Bott, *Homogeneous vector bundles*, Ann. of Math. **66** (1957), 203–248.
 - B. Conrad, *Reductive group schemes*, in: Autour des schémas en groupes I, Panoramas et Synthèses
   **42–43**, Soc. Math. France, 2014, §4.1, §5.2 and Proposition 5.4.5.
@@ -1719,6 +1852,15 @@ comparison only.
   Springer, 1970.
 - M. Demazure, *Une démonstration algébrique d'un théorème de Bott*, Invent. Math. **5** (1968), 349–356.
 - M. Demazure, *A very simple proof of Bott's theorem*, Invent. Math. **33** (1976), 271–272.
+- A. Dhillon and S. Roy-Chowdhury, [*Semiorthogonal decompositions for generalized Severi–Brauer
+  schemes*](https://arxiv.org/abs/2405.00580v1), arXiv:2405.00580v1, Lemma 7.7, p. 12.
+- V. Franjou and W. van der Kallen, [*Power reductivity over an arbitrary
+  base*](https://arxiv.org/abs/0806.0787v2), Doc. Math., Extra Volume Suslin (2010), 171–195,
+  [doi:10.4171/dms/5/5](https://doi.org/10.4171/dms/5/5), Propositions 16, 17, 20 and 21, pp. 179–181.
+- S. Garibaldi, R. M. Guralnick and D. K. Nakano, [*Globally irreducible Weyl
+  modules*](https://arxiv.org/abs/1604.08911v3), J. Algebra **477** (2017), 69–87,
+  [doi:10.1016/j.jalgebra.2016.11.038](https://doi.org/10.1016/j.jalgebra.2016.11.038), Proposition 3.3. The
+  numbering is that of arXiv:1604.08911v3.
 - W. Haboush, *A short proof of the Kempf vanishing theorem*, Invent. Math. **56** (1980), 109–112.
 - J. C. Jantzen, [*Representations of Algebraic Groups I*](https://archive.mpim-bonn.mpg.de/id/eprint/607/),
   preprint MPI/SFB 85-9, Bonn, 1985, §§4.5–4.13 and 5.7–5.16. The numbering differs from the second edition
@@ -1728,12 +1870,18 @@ comparison only.
 - M. M. Kapranov, *On the derived categories of coherent sheaves on some homogeneous spaces*, Invent.
   Math. **92** (1988), 479–508.
 - G. Kempf, *Linear systems on homogeneous spaces*, Ann. of Math. **103** (1976), 557–591.
+- S. L. Kleiman, [*The Picard scheme*](https://arxiv.org/abs/math/0504020v1), arXiv:math/0504020v1, Lemma 2.10.
+  See also *Fundamental Algebraic Geometry: Grothendieck's FGA Explained*, Math. Surveys Monogr. **123**, Amer.
+  Math. Soc., 2005.
 - A. Kuznetsov and A. Polishchuk, [*Exceptional collections on isotropic
   Grassmannians*](https://arxiv.org/abs/1110.5607v2), arXiv:1110.5607v2, Theorem 2.15.
+- K.-W. Lan and J. Suh, [*Vanishing theorems for torsion automorphic sheaves on compact PEL-type Shimura
+  varieties*](https://doi.org/10.1215/00127094-1548452), Duke Math. J. **161** (2012), 1113–1170, §2.6 and
+  Lemma 3.16, with the authors' errata.
 - J. Lurie, *A proof of the Borel–Weil–Bott theorem*, note, Theorems 3 and 5.
 - P. Polo and J. Tilouine, [*Bernstein–Gelfand–Gelfand complexes and cohomology of nilpotent groups over
   `ℤ_(p)` for representations with `p`-small weights*](https://arxiv.org/abs/math/0012093v1), Astérisque
-  **280** (2002), 97–135, §1.9.
+  **280** (2002), 97–135, §§1.9–1.10.
 - J.-P. Serre, [*Représentations linéaires et espaces homogènes kählériens des groupes de Lie
   compacts*](http://www.numdam.org/item?id=SB_1951-1954__2__447_0), Séminaire Bourbaki, exposé 100, May
   1954, pp. 447–454.
@@ -1742,5 +1890,8 @@ comparison only.
 - The Stacks Project, Tags [00RW](https://stacks.math.columbia.edu/tag/00RW) (Lemma 10.131.13),
   [01XX](https://stacks.math.columbia.edu/tag/01XX) (Lemma 30.8.4) and
   [02KH](https://stacks.math.columbia.edu/tag/02KH) (Lemma 30.5.2).
+- J. Tits, [*Représentations linéaires irréductibles d'un groupe réductif sur un corps
+  quelconque*](http://gdz.sub.uni-goettingen.de/dms/resolveppn/?PPN=GDZPPN002185725), J. Reine Angew. Math.
+  **247** (1971), 196–220, Théorème 3.3, pp. 203–204.
 - J. Weyman, *Cohomology of Vector Bundles and Syzygies*, Cambridge University Press, 2003, §§4.1–4.3
   and Chapter 5.
