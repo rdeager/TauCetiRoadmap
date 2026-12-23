@@ -244,7 +244,7 @@ For a nondegenerate alternating form ω on k^(2m), the bound dim U≤m for isotr
 
 ### 1.6 Isotropic flags of a symplectic or odd orthogonal bundle (S1.6)
 
-Let E/S be finite locally free with one of the following structures: a nondegenerate alternating form ω on E of rank 2m, or an ordinary quadratic form q on E of rank 2m+1 with polar form b (LefschetzPencilsAndVanishingCycles §2.1). No invertibility of 2 is assumed. A subbundle F⊂E with locally free quotient is isotropic when ω|_F=0, respectively q|_F=0. Construct the scheme of isotropic flags F_1⊂…⊂F_s of ranks 0<r_1<…<r_s≤m as a closed subscheme of the relative flag scheme of S1.1. It is cut out by the vanishing of ω, respectively q, on the universal F_s, and it represents isotropic flags over every S′→S. S1.5 is the symplectic Grassmannian over a field, with its group coordinates.
+Let E/S be finite locally free with one of the following structures: a nondegenerate alternating form ω on E of rank 2m, or an ordinary quadratic form q on E of rank 2m+1 with polar form b (LefschetzPencilsAndVanishingCycles §2.1). No invertibility of 2 is assumed. A subbundle F⊂E with locally free quotient is isotropic when ω|_F=0, respectively q|_F=0. Construct the scheme of isotropic flags F_1⊂…⊂F_s of ranks 0<r_1<…<r_s≤m as a closed subscheme of the relative flag scheme of S1.1. It is cut out by the vanishing of ω, respectively q, on the universal F_s, and it represents isotropic flags over every S′→S. For one step, an alternating form and an affine base this is Tau Ceti's `Module.Grassmannian.schemeIsotropicLocus`. The general base, flags of several steps, the quadratic case and smoothness are new. S1.5 is the symplectic Grassmannian over a field, with its group coordinates.
 
 - For isotropic F of rank r, the orthogonal F^⊥ for ω, respectively b, is a subbundle of corank r that contains F, and F^⊥/F carries a form of the same kind of rank 2(m−r), respectively 2(m−r)+1. In particular r≤m.
 - Zariski-locally on S, E is the orthogonal sum of a hyperbolic bundle F⊕F′, with F and F′ isotropic and dual to each other under the form, and a complement isomorphic to F^⊥/F.
@@ -263,7 +263,7 @@ Let E/S be finite locally free with one of the following structures: a nondegene
 
 Even orthogonal rank is not treated here. There the maximal isotropic subbundles form two families, and étale-locally an isotropic subbundle of rank m−1 lies in exactly one member of each.
 
-*Needs:* S1.0–S1.1; ReductiveGroups Layer 9; LefschetzPencilsAndVanishingCycles §2.1; SchemeAndStackFoundations Layer 1 descent and closed subschemes.
+*Needs:* S1.0–S1.1 and S1.5; Tau Ceti `Module.Grassmannian.schemeIsotropicLocus`, `Module.Grassmannian.schemeIsotropicLocusHomEquiv` and `Module.Grassmannian.lagrangianChartIso`, for one alternating step over an affine base; ReductiveGroups Layer 9; LefschetzPencilsAndVanishingCycles §2.1; SchemeAndStackFoundations Layer 1 descent and closed subschemes.
 
 ### Examples
 
@@ -1719,7 +1719,10 @@ by the values of the base change of ω on a point N of the Grassmannian over A;
 change and `Module.Grassmannian.isotropicLocus_le_ker_iff` that the base change
 of N along A→B is isotropic exactly when B kills that ideal. No hypothesis on
 ω or on 2 is made there; the file does not glue these ideals into a closed
-subscheme. Over a field,
+subscheme. `TauCeti/AlgebraicGeometry/Grassmannian/Isotropic/Basic.lean` does:
+`Module.Grassmannian.schemeIsotropicLocus` is the closed subscheme of the
+Grassmannian scheme over Spec R, and
+`Module.Grassmannian.schemeIsotropicLocusHomEquiv` describes its points. Over a field,
 `LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J_inl_eq`
 (`TauCeti/LinearAlgebra/BilinearForm/LagrangianBasis.lean`) extends any basis
 e of a Lagrangian U=U^⊥ of a nondegenerate alternating form on a

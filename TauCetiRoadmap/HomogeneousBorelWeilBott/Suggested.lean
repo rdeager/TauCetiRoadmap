@@ -28,6 +28,7 @@ public import TauCeti.LinearAlgebra.RootSystem.Dominance
 public import TauCeti.LinearAlgebra.RootSystem.Inversions.DominantChamber
 public import TauCeti.LinearAlgebra.RootSystem.Inversions.Length
 public import TauCeti.LinearAlgebra.RootSystem.Weyl.Vector
+public import TauCeti.NumberTheory.ModularForms.BinaryForms
 public import TauCeti.RingTheory.Flat.Extensions
 
 /-!
@@ -62,6 +63,8 @@ Not prototyped here:
 
 * Linearized modules (§0.7), the quotient `𝒫/H` of a torsor (§0.8), and parabolic subgroups over `ℤ`
   (§0.10).
+* The connecting maps and the transpose of the pairing (§0.3), the sign of the exchange of factors
+  (§0.5), and the statement about `H^i(X, F)` in §0.6.
 * The normalization of the trace (§1.2), duality in any rank (§1.3), the comparison of `θ` with
   `Γ^d W ⟶ Sym^d W` (§1.4), and equivariance (§1.5).
 * §§2.1–2.4, the complex of §2.6, and §§2.5–2.6 for a torsor or with coefficients in a sheaf
@@ -88,7 +91,7 @@ open scoped TensorProduct
 
 universe u v w
 
-set_option linter.unusedSectionVars false
+attribute [local instance] RootPairing.flip_isReduced
 
 /-! ## Layer 0: direct images (§§0.1–0.5) -/
 
@@ -333,7 +336,7 @@ theorem flat_cycles_of_flat_homology
     (fun j hj ↦ hX j hj.le) hH
   exact K.flat_cycles_of_flat_X_of_flat_cokernel i
 
-/-- In a bounded-above complex of flat modules whose homology above degree `i` is flat, homology in
+/-- In a bounded-above complex whose terms and homology in degrees above `i` are flat, homology in
 degree `i` commutes with every base change (§0.6). -/
 theorem homologyBaseChange_bijective_of_flat_homology
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (n i : ℤ) [K.IsStrictlyLE n]
@@ -391,10 +394,8 @@ noncomputable abbrev derivedInduction (f : C →ₗc[R] D) (i : ℕ) :
     ComoduleCat.{u, u, u} R D ⥤ ComoduleCat.{u, u, u} R C :=
   (ComoduleCat.inducedFunctor f).rightDerived i
 
-instance additive_cofreeFunctor : (ComoduleCat.cofreeFunctor.{u, u, u} R D).Additive where
-  map_add {X Y f g} := by
-    apply Comodule.Hom.toLinearMap_injective
-    exact LinearMap.rTensor_add D f.hom g.hom
+instance additive_cofreeFunctor : (ComoduleCat.cofreeFunctor.{u, u, u} R D).Additive :=
+  (ComoduleCat.cofreeAdjunction R D).right_adjoint_additive
 
 /-- Tensoring with a flat coalgebra is exact. -/
 instance preservesHomology_cofreeFunctor :
@@ -415,7 +416,7 @@ noncomputable def inducedCofreeIso (f : C →ₗc[R] D) :
 
 /-- Cofree comodules are acyclic for induction, over every commutative ring (§0.9). The module `M`
 need not be injective. -/
-theorem isZero_derivedInduction_cofree (f : C →ₗc[R] D) (M : ModuleCat.{u} R) (i : ℕ) :
+theorem isZero_derivedInduction_succ_cofree (f : C →ₗc[R] D) (M : ModuleCat.{u} R) (i : ℕ) :
     Limits.IsZero ((derivedInduction f (i + 1)).obj (ComoduleCat.cofree R D M)) := by
   have : (ComoduleCat.cofreeFunctor.{u, u, u} R D).PreservesInjectiveObjects :=
     ⟨fun {X} _ ↦ Injective.injective_of_adjoint (ComoduleCat.cofreeAdjunction R D) X⟩
@@ -470,7 +471,7 @@ variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι 
 defined, this is `⟨x + ρ, β^∨⟩`. -/
 noncomputable def shiftedPairing (x : M) (i : ι) : ℤ := P.coroot' i x + b.flip.height i
 
-variable [Finite ι] [P.IsCrystallographic] [P.IsReduced] [P.flip.IsReduced]
+variable [Finite ι] [P.IsCrystallographic] [P.IsReduced]
 
 /-- `2 n_β(x) = ⟨2x + 2ρ, β^∨⟩` (§0.11). -/
 theorem two_mul_shiftedPairing (x : M) (i : ι) :
@@ -480,21 +481,24 @@ theorem two_mul_shiftedPairing (x : M) (i : ι) :
 
 /-- The dot action on `M` without division by two: `w • x = w x - ∑ β`, over the positive roots `β`
 with `w⁻¹ β` negative (§0.11). Tau Ceti has it as `RootPairing.latticeDotAction`. -/
-noncomputable def dotAction (w : P.weylGroup) (x : M) : M :=
+noncomputable def latticeDotAction (w : P.weylGroup) (x : M) : M :=
   w • x - ∑ i ∈ inversionsFinset P b w⁻¹, P.root i
 
+omit [P.IsCrystallographic] [P.IsReduced] in
 /-- `2 (w • x) + 2ρ = w (2x + 2ρ)` (§0.11). -/
-theorem two_smul_dotAction_add (w : P.weylGroup) (x : M) :
-    (2 : ℤ) • dotAction P b w x + twoWeylVector P b = w • ((2 : ℤ) • x + twoWeylVector P b) := by
+theorem two_smul_latticeDotAction_add (w : P.weylGroup) (x : M) :
+    (2 : ℤ) • latticeDotAction P b w x + twoWeylVector P b =
+      w • ((2 : ℤ) • x + twoWeylVector P b) := by
   have h := smul_twoWeylVector_sub_twoWeylVector P b w
-  rw [smul_add, smul_comm w (2 : ℤ) x, dotAction, smul_sub, sub_eq_iff_eq_add.mp h, neg_smul]
+  rw [smul_add, smul_comm w (2 : ℤ) x, latticeDotAction, smul_sub, sub_eq_iff_eq_add.mp h, neg_smul]
   abel
 
 /-- `n_{wβ}(w • x) = n_β(x)` (§0.11). -/
-theorem shiftedPairing_dotAction (w : P.weylGroup) (x : M) (i : ι) :
-    shiftedPairing P b (dotAction P b w x) (P.weylGroupToPerm w i) = shiftedPairing P b x i := by
-  have h := two_mul_shiftedPairing P b (dotAction P b w x) (P.weylGroupToPerm w i)
-  rw [two_smul_dotAction_add, RootPairing.coroot'_weylGroupToPerm_smul,
+theorem shiftedPairing_latticeDotAction (w : P.weylGroup) (x : M) (i : ι) :
+    shiftedPairing P b (latticeDotAction P b w x) (P.weylGroupToPerm w i) =
+      shiftedPairing P b x i := by
+  have h := two_mul_shiftedPairing P b (latticeDotAction P b w x) (P.weylGroupToPerm w i)
+  rw [two_smul_latticeDotAction_add, RootPairing.coroot'_weylGroupToPerm_smul,
     ← two_mul_shiftedPairing] at h
   omega
 
@@ -502,21 +506,24 @@ theorem shiftedPairing_dotAction (w : P.weylGroup) (x : M) (i : ι) :
 noncomputable def dotReflection (i : ι) (x : M) : M := x - shiftedPairing P b x i • P.root i
 
 /-- The reflection in any root `β` acts by `s_β • x = x - n_β(x) β` (§0.11). -/
-theorem dotAction_ofIdx (i : ι) (x : M) :
-    dotAction P b (RootPairing.weylGroup.ofIdx P i) x = dotReflection P b i x := by
+theorem latticeDotAction_ofIdx (i : ι) (x : M) :
+    latticeDotAction P b (RootPairing.weylGroup.ofIdx P i) x = dotReflection P b i x := by
   have : Module.IsReflexive ℤ M := .of_isPerfPair P.toLinearMap
   refine smul_right_injective M (two_ne_zero : (2 : ℤ) ≠ 0) (add_right_cancel
     (b := twoWeylVector P b) ?_)
   simp only
-  rw [two_smul_dotAction_add, RootPairing.weylGroup.ofIdx_smul, RootPairing.Equiv.reflection_smul,
+  rw [two_smul_latticeDotAction_add, RootPairing.weylGroup.ofIdx_smul,
+    RootPairing.Equiv.reflection_smul,
     RootPairing.reflection_apply, ← two_mul_shiftedPairing, dotReflection, mul_smul, smul_sub]
   abel
 
+omit [Finite ι] [P.IsCrystallographic] [P.IsReduced] in
 /-- At a simple root, `n_α(x) = ⟨x, α^∨⟩ + 1` (§0.11). -/
 theorem shiftedPairing_of_mem_support {i : ι} (hi : i ∈ b.support) (x : M) :
     shiftedPairing P b x i = P.coroot' i x + 1 := by
   rw [shiftedPairing, show b.flip.height i = 1 from b.flip.height_one_of_mem_support hi]
 
+omit [Finite ι] [P.IsCrystallographic] [P.IsReduced] in
 /-- `x` is fixed by the dot reflection in `β` if and only if `n_β(x) = 0` (§0.11). -/
 theorem dotReflection_eq_self_iff (i : ι) (x : M) :
     dotReflection P b i x = x ↔ shiftedPairing P b x i = 0 := by
@@ -531,7 +538,8 @@ theorem setOf_shiftedPairing_dotReflection_neg {i : ι} (hi : i ∈ b.support) (
       P.reflectionPerm i '' ({j | b.IsPos j ∧ shiftedPairing P b x j < 0} \ {i}) := by
   have key (j : ι) : shiftedPairing P b (dotReflection P b i x) (P.reflectionPerm i j) =
       shiftedPairing P b x j := by
-    rw [← dotAction_ofIdx, ← RootPairing.weylGroupToPerm_ofIdx_apply, shiftedPairing_dotAction]
+    rw [← latticeDotAction_ofIdx, ← RootPairing.weylGroupToPerm_ofIdx_apply,
+      shiftedPairing_latticeDotAction]
   have hself : ∀ j, P.reflectionPerm i (P.reflectionPerm i j) = j := fun j ↦ by simp
   -- The simple root itself leaves the set: its shifted pairing becomes `-n_α(x) > 0`.
   have hne : ¬ shiftedPairing P b (dotReflection P b i x) i < 0 := by
@@ -550,18 +558,24 @@ theorem setOf_shiftedPairing_dotReflection_neg {i : ι} (hi : i ∈ b.support) (
   · rintro ⟨k, ⟨⟨hk, hn⟩, hki⟩, rfl⟩
     exact ⟨hk.reflectionPerm hi hki, by rwa [key]⟩
 
+/-- `w • x` is dominant if and only if `2 (w • x) + 2ρ` lies in the open dominant chamber. -/
+theorem latticeDotAction_mem_dominantChamber_iff (w : P.weylGroup) (x : M) :
+    latticeDotAction P b w x ∈ dominantChamber P b ↔
+      (2 : ℤ) • latticeDotAction P b w x + twoWeylVector P b ∈ openDominantChamber P b := by
+  rw [mem_dominantChamber, mem_openDominantChamber]
+  refine forall₂_congr fun i hi ↦ ?_
+  have h := two_mul_shiftedPairing P b (latticeDotAction P b w x) i
+  have hht : b.flip.height i = 1 := b.flip.height_one_of_mem_support hi
+  rw [shiftedPairing, hht] at h
+  omega
+
 /-- A regular weight has a unique dominant dot conjugate (§0.11). -/
-theorem existsUnique_dotAction_mem_dominantChamber (x : M)
+theorem existsUnique_latticeDotAction_mem_dominantChamber (x : M)
     (hx : ∀ i, shiftedPairing P b x i ≠ 0) :
-    ∃! w : P.weylGroup, dotAction P b w x ∈ dominantChamber P b := by
-  have hopen (w : P.weylGroup) : dotAction P b w x ∈ dominantChamber P b ↔
+    ∃! w : P.weylGroup, latticeDotAction P b w x ∈ dominantChamber P b := by
+  have hopen (w : P.weylGroup) : latticeDotAction P b w x ∈ dominantChamber P b ↔
       w • ((2 : ℤ) • x + twoWeylVector P b) ∈ openDominantChamber P b := by
-    rw [mem_dominantChamber, mem_openDominantChamber]
-    refine forall₂_congr fun i hi ↦ ?_
-    have h := two_mul_shiftedPairing P b (dotAction P b w x) i
-    have hht : b.flip.height i = 1 := b.flip.height_one_of_mem_support hi
-    rw [two_smul_dotAction_add, shiftedPairing, hht] at h
-    omega
+    rw [latticeDotAction_mem_dominantChamber_iff, two_smul_latticeDotAction_add]
   have hreg : IsRegularWeight P ((2 : ℤ) • x + twoWeylVector P b) := by
     refine (isRegularWeight_iff P _).2 fun i ↦ ?_
     rw [← two_mul_shiftedPairing]
@@ -580,22 +594,15 @@ theorem existsUnique_dotAction_mem_dominantChamber (x : M)
 
 /-- If `w • x` is dominant, the inversions of `w` are the positive roots with `n_β(x) < 0`, so there
 are `ℓ(w)` of them by `TauCeti.length_weylCoxeterSystem_eq` (§0.11). -/
-theorem inversions_eq_of_dotAction_mem_dominantChamber (w : P.weylGroup) (x : M)
-    (hw : dotAction P b w x ∈ dominantChamber P b) :
+theorem inversions_eq_of_latticeDotAction_mem_dominantChamber (w : P.weylGroup) (x : M)
+    (hw : latticeDotAction P b w x ∈ dominantChamber P b) :
     inversions P b w = {i | b.IsPos i ∧ shiftedPairing P b x i < 0} := by
-  have hopen : (2 : ℤ) • dotAction P b w x + twoWeylVector P b ∈ openDominantChamber P b := by
-    rw [mem_openDominantChamber]
-    intro i hi
-    have h := two_mul_shiftedPairing P b (dotAction P b w x) i
-    have hht : b.flip.height i = 1 := b.flip.height_one_of_mem_support hi
-    have h' := (mem_dominantChamber P b _).1 hw i hi
-    rw [shiftedPairing, hht] at h
-    omega
+  have hopen := (latticeDotAction_mem_dominantChamber_iff P b w x).1 hw
   ext i
   rw [mem_inversions, Set.mem_ofPred_eq]
   refine and_congr_right fun _ ↦ ?_
-  have h := two_mul_shiftedPairing P b (dotAction P b w x) (P.weylGroupToPerm w i)
-  rw [shiftedPairing_dotAction] at h
+  have h := two_mul_shiftedPairing P b (latticeDotAction P b w x) (P.weylGroupToPerm w i)
+  rw [shiftedPairing_latticeDotAction] at h
   constructor
   · intro hneg
     have := coroot'_neg_of_mem_negRoots P b hopen ((mem_negRoots P b _).2 hneg)
@@ -608,10 +615,12 @@ end Weights
 
 section Copairing
 
+open TauCeti
+
 variable (R : Type*) [CommRing R]
 
 /-- The binary copairing `(x ⊗ y - y ⊗ x) ^ d` in `Sym W ⊗ Sym W` (§0.12). -/
-theorem swap_pow {W : Type*} [AddCommGroup W] [Module R W] (x y : W) (d : ℕ) :
+theorem tmul_sub_tmul_swap_pow {W : Type*} [AddCommGroup W] [Module R W] (x y : W) (d : ℕ) :
     (SymmetricAlgebra.ι R W x ⊗ₜ[R] SymmetricAlgebra.ι R W y -
         SymmetricAlgebra.ι R W y ⊗ₜ[R] SymmetricAlgebra.ι R W x) ^ d =
       ∑ i ∈ Finset.range (d + 1), ((-1) ^ i * (d.choose i : R)) •
@@ -620,38 +629,39 @@ theorem swap_pow {W : Type*} [AddCommGroup W] [Module R W] (x y : W) (d : ℕ) :
   rw [sub_eq_neg_add, add_pow]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [neg_pow (SymmetricAlgebra.ι R W y ⊗ₜ[R] SymmetricAlgebra.ι R W x),
-    Algebra.TensorProduct.tmul_pow, Algebra.TensorProduct.tmul_pow, mul_assoc,
-    mul_assoc, ← mul_assoc (_ ⊗ₜ _), Algebra.TensorProduct.tmul_mul_tmul, mul_smul,
-    mul_comm (SymmetricAlgebra.ι R W y ^ i)]
-  rw [Nat.cast_smul_eq_nsmul, nsmul_eq_mul, mul_comm (_ ⊗ₜ[R] _)]
-  rcases neg_one_pow_eq_or ℤ i with h | h
-  · rw [neg_one_pow_eq_one_iff_even (by decide)] at h
-    rw [h.neg_one_pow, h.neg_one_pow, one_mul, one_smul]
-  · rw [neg_one_pow_eq_neg_one_iff_odd (by decide)] at h
-    rw [h.neg_one_pow, h.neg_one_pow, neg_one_mul, neg_one_smul]
+    Algebra.TensorProduct.tmul_pow, Algebra.TensorProduct.tmul_pow,
+    mul_comm (SymmetricAlgebra.ι R W x ^ i), ← Algebra.TensorProduct.tmul_mul_tmul]
+  rw [mul_smul, Nat.cast_smul_eq_nsmul, nsmul_eq_mul]
+  rcases Nat.even_or_odd i with h | h
+  · rw [h.neg_one_pow, h.neg_one_pow, one_smul]
+    ring
+  · rw [h.neg_one_pow, h.neg_one_pow, neg_one_smul]
+    ring
 
-/-- The matrix of the binary copairing in the bases of monomials: row `i` is `x ^ (d - i) y ^ i`,
-column `j` is `x ^ (d - j) y ^ j` (§0.12). -/
-def binaryCopairingMatrix (d : ℕ) : Matrix (Fin (d + 1)) (Fin (d + 1)) R :=
-  fun i j ↦ if (i : ℕ) + j = d then (-1) ^ (i : ℕ) * (d.choose i : R) else 0
-
-/-- The binary copairing is perfect if and only if all `binom(d, i)` are invertible (§0.12). -/
-theorem isUnit_det_binaryCopairingMatrix_iff (d : ℕ) :
-    IsUnit (binaryCopairingMatrix R d).det ↔ ∀ i ≤ d, IsUnit (d.choose i : R) := by
-  have h : binaryCopairingMatrix R d = (Matrix.diagonal fun i : Fin (d + 1) ↦
-      (-1 : R) ^ (i : ℕ) * (d.choose i : R)).submatrix id Fin.revPerm := by
-    ext i j
-    simp only [binaryCopairingMatrix, Matrix.submatrix_apply, id_eq, Matrix.diagonal_apply,
-      Fin.revPerm_apply, Fin.ext_iff, Fin.val_rev]
-    congr 1
-    apply propext
-    omega
-  have hs : IsUnit (((Equiv.Perm.sign (Fin.revPerm (n := d + 1)) : ℤˣ) : ℤ) : R) :=
-    (Units.isUnit _).map (Int.castRingHom R)
-  rw [h, Matrix.det_permute', Matrix.det_diagonal, IsUnit.mul_iff, and_iff_right hs,
-    IsUnit.prod_univ_iff]
-  simp only [IsUnit.mul_iff, (isUnit_one.neg.pow _ : IsUnit ((-1 : R) ^ _)), true_and]
-  exact ⟨fun h i hi ↦ h ⟨i, Nat.lt_succ_of_le hi⟩, fun h i ↦ h i (Nat.le_of_lt_succ i.2)⟩
+/-- The binary copairing is perfect if and only if all `binom(d, i)` are invertible (§0.12). Tau
+Ceti's `binaryFormDual` is the map that it gives for a free module with basis `x, y`, up to the sign
+`(-1) ^ d`. -/
+theorem bijective_binaryFormDual_iff (d : ℕ) :
+    Function.Bijective (binaryFormDual R d) ↔ ∀ i ≤ d, IsUnit (d.choose i : R) := by
+  have key (φ) (j : Fin (d + 1)) : (binaryFormMonomialBasis R d).repr (binaryFormDual R d φ) j =
+      (-1 : R) ^ (d - j) * (d.choose j : R) * φ (binaryFormMonomialBasis R d (Fin.rev j)) := by
+    simp [binaryFormDual_apply, Finsupp.single_apply]
+  constructor
+  · rintro ⟨-, h⟩ i hi
+    obtain ⟨φ, hφ⟩ := h (binaryFormMonomialBasis R d ⟨i, Nat.lt_succ_of_le hi⟩)
+    have h₁ := key φ ⟨i, Nat.lt_succ_of_le hi⟩
+    rw [hφ, Module.Basis.repr_self, Finsupp.single_eq_same] at h₁
+    exact isUnit_of_mul_isUnit_right (isUnit_of_mul_isUnit_left (h₁ ▸ isUnit_one))
+  · intro h
+    refine ⟨binaryFormDual_injective fun j hj ↦ (h j hj).isRegular, fun f ↦ ?_⟩
+    have hu (j : Fin (d + 1)) : IsUnit ((-1 : R) ^ (d - j) * (d.choose j : R)) :=
+      (isUnit_one.neg.pow _).mul (h _ (Nat.lt_succ_iff.mp j.isLt))
+    refine ⟨(binaryFormMonomialBasis R d).constr R fun i ↦
+      Ring.inverse ((-1 : R) ^ (d - (Fin.rev i : ℕ)) * (d.choose (Fin.rev i) : R)) *
+        (binaryFormMonomialBasis R d).repr f (Fin.rev i), ?_⟩
+    refine (binaryFormMonomialBasis R d).ext_elem fun j ↦ ?_
+    rw [key, Module.Basis.constr_basis, Fin.rev_rev,
+      ← mul_assoc, Ring.mul_inverse_cancel _ (hu j), one_mul]
 
 /-- All binomial coefficients `binom(d, i)` with `d < m` are invertible if and only if `(m - 1)!` is
 (§0.12). -/
@@ -727,6 +737,12 @@ def HasFibreDegree (L : X.Modules) (d : ℤ) : Prop :=
   ∃ t : P1Trivialization p, ∀ i, Nonempty ((Scheme.Modules.pullback (t.total i)).obj L ≅
     (projectiveBundle.twistingSheaf (t.base i) (t.bundle i).obj.obj d).obj)
 
+variable {p} in
+/-- A trivialization is enough for a `ℙ¹`-fibration (§1.1). Quasi-compactness and
+quasi-separatedness descend from the cover. -/
+theorem IsP1Fibration.of_trivialization (t : P1Trivialization p) : IsP1Fibration p := by
+  sorry
+
 /-- The trivialization of a projective bundle by the identity cover (§1.1). -/
 noncomputable def projectiveBundleTrivialization (W : FiniteLocallyFreeSheaf.FixedRank Y 2) :
     P1Trivialization (projectiveBundle.projection Y W.obj.obj) where
@@ -752,6 +768,13 @@ theorem hasFibreDegree_twistingSheaf (W : FiniteLocallyFreeSheaf.FixedRank Y 2) 
     HasFibreDegree (projectiveBundle.projection Y W.obj.obj)
       (projectiveBundle.twistingSheaf Y W.obj.obj d).obj d :=
   ⟨projectiveBundleTrivialization W, fun _ ↦ ⟨(Scheme.Modules.pullbackId _).app _⟩⟩
+
+variable {p} in
+/-- The fibre degree depends only on the isomorphism class of the module (§1.1). -/
+theorem HasFibreDegree.of_iso {L L' : X.Modules} {d : ℤ} (h : HasFibreDegree p L d) (e : L ≅ L') :
+    HasFibreDegree p L' d := by
+  obtain ⟨t, ht⟩ := h
+  exact ⟨t, fun i ↦ (ht i).map fun f ↦ ((Scheme.Modules.pullback (t.total i)).mapIso e).symm ≪≫ f⟩
 
 /-- The relative canonical module `ω` of `p`, as the conormal sheaf of the diagonal (§0.5). -/
 noncomputable abbrev canonicalModule : X.Modules := (Limits.pullback.diagonal p).conormal.obj
@@ -967,7 +990,7 @@ variable [Module.Flat R H] (I : HopfIdeal R H) [Module.Flat R (CommHopfAlgCat.qu
 include e
 
 /-- If the quotient `X` of `G` by the subgroup is affine, induction is exact (§2.5, first Check). -/
-theorem isZero_derivedInduction_of_isAffine [IsAffine X.left]
+theorem isZero_derivedInduction_succ_of_isAffine [IsAffine X.left]
     (V : ComoduleCat.{u, u, u} R (CommHopfAlgCat.quotient H I)) (i : ℕ) :
     Limits.IsZero ((derivedInduction (restriction I) (i + 1)).obj V) := by
   sorry
@@ -1016,6 +1039,11 @@ def HasWeight (χ : GroupLike R (CommHopfAlgCat.quotient H P.borel))
     (x : ULift.{u} (Fin r) →₀ ℤ) : Prop :=
   torusRestriction P χ.val = MonoidAlgebra.single (Multiplicative.ofAdd x) 1
 
+/-- Every character of the torus extends uniquely to a character of the Borel subgroup (§0.10). -/
+theorem existsUnique_hasWeight (x : ULift.{u} (Fin r) →₀ ℤ) :
+    ∃! χ : GroupLike R (CommHopfAlgCat.quotient H P.borel), HasWeight P χ x := by
+  sorry
+
 instance flat_quotient_borel : Module.Flat R (CommHopfAlgCat.quotient H P.borel) :=
   have := P.isBorel.smooth
   inferInstance
@@ -1026,7 +1054,8 @@ variable {ι N : Type*} [AddCommGroup N] {Φ : RootPairing ι ℤ (ULift.{u} (Fi
 /-- `Φ` is the root datum of the split reductive group, and `b` is the base for which the Borel
 subgroup of `P` is `B⁻`: its roots are the negative ones. The second condition says that coroots are
 orthogonal to the characters of the whole group. It determines the coroots if the roots do not span
-the characters of the torus. -/
+the characters of the torus. Such a `Φ` and `b` exist for every pinning, by ReductiveGroups §§7.2
+and 9D. -/
 structure IsNegativeBorel : Prop where
   isPositiveRoot_iff (x : ULift.{u} (Fin r) →₀ ℤ) :
     P.torus.IsPositiveRoot P.borel x ↔ ∃ i, b.IsPos i ∧ x = -Φ.root i
@@ -1035,7 +1064,7 @@ structure IsNegativeBorel : Prop where
     (i : ι) :
     Φ.coroot' i x = 0
 
-variable {P b} [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced]
+variable {P b} [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced]
   (hb : IsNegativeBorel P b)
 
 include hb
@@ -1064,7 +1093,7 @@ open TauCeti RootPairing
 def binomialProduct (n : ℕ) : ℕ := ∏ i ∈ Finset.range n, (n - 1).choose i
 
 variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
-  [Finite ι] [P.IsCrystallographic] [P.IsReduced] [P.flip.IsReduced]
+  [Finite ι] [P.IsCrystallographic] [P.IsReduced]
 
 /-- `n_{s_α β}(x) = n_β(x) - ⟨α, β^∨⟩ n_α(x)` (§0.11). For `α = β` this is `n_{-β}(x) = -n_β(x)`. -/
 theorem shiftedPairing_reflectionPerm (x : M) (i j : ι) :
@@ -1093,6 +1122,7 @@ noncomputable def negWeightProduct (x : M) : ℕ :=
   ∏ i ∈ posRootsFinset P b with shiftedPairing P b x i < 0,
     binomialProduct (shiftedPairing P b x i).natAbs
 
+omit [P.IsCrystallographic] [P.IsReduced] in
 /-- `D⁻(x)` divides `D(x)` (§4.1). -/
 theorem negWeightProduct_dvd_weightProduct (x : M) :
     negWeightProduct P b x ∣ weightProduct P b x := by
@@ -1114,8 +1144,8 @@ theorem isUnit_binomialProduct_iff (n : ℕ) :
   simp [binomialProduct, IsUnit.prod_iff]
 
 /-- The dot action does not change `D` (§4.1). -/
-theorem weightProduct_dotAction (w : P.weylGroup) (x : M) :
-    weightProduct P b (dotAction P b w x) = weightProduct P b x := by
+theorem weightProduct_latticeDotAction (w : P.weylGroup) (x : M) :
+    weightProduct P b (latticeDotAction P b w x) = weightProduct P b x := by
   classical
   have := Fintype.ofFinite ι
   have key (y : M) : weightProduct P b y ^ 2 =
@@ -1132,8 +1162,9 @@ theorem weightProduct_dotAction (w : P.weylGroup) (x : M) :
   refine Nat.pow_left_injective (n := 2) two_ne_zero ?_
   simp only [key]
   refine Fintype.prod_equiv (P.weylGroupToPerm w).symm _ _ fun i ↦ ?_
-  rw [← shiftedPairing_dotAction P b w x, Equiv.apply_symm_apply]
+  rw [← shiftedPairing_latticeDotAction P b w x, Equiv.apply_symm_apply]
 
+omit [P.IsCrystallographic] [P.IsReduced] in
 /-- `D(x)` is a unit if `(m - 1)!` is, for an integer `m ≥ 1` with `|n_β(x)| ≤ m` for all `β`
 (§4.1). -/
 theorem isUnit_weightProduct_of_isUnit_factorial {x : M} {m : ℕ} (hm : 1 ≤ m)
@@ -1145,6 +1176,21 @@ theorem isUnit_weightProduct_of_isUnit_factorial {x : M} {m : ℕ} (hm : 1 ≤ m
   refine (isUnit_binomialProduct_iff R _).2 fun j hj ↦ ?_
   exact (forall_isUnit_choose_iff R m hm).2 h _ (by omega) j (by omega)
 
+omit [P.IsCrystallographic] [P.IsReduced] in
+/-- `D⁻(x)` is a unit if `(m - 1)!` is, for an integer `m ≥ 1` with `n_β(x) ≥ -m` for all positive
+roots `β` (§4.1). There is no condition on the positive values. -/
+theorem isUnit_negWeightProduct_of_isUnit_factorial {x : M} {m : ℕ} (hm : 1 ≤ m)
+    (hx : ∀ i, b.IsPos i → -(m : ℤ) ≤ shiftedPairing P b x i)
+    (h : IsUnit ((m - 1).factorial : R)) : IsUnit (negWeightProduct P b x : R) := by
+  classical
+  rw [negWeightProduct, Nat.cast_prod, IsUnit.prod_iff]
+  intro i hi
+  rw [Finset.mem_filter, mem_posRootsFinset, mem_posRoots] at hi
+  have hi' := hx i hi.1
+  refine (isUnit_binomialProduct_iff R _).2 fun j hj ↦ ?_
+  exact (forall_isUnit_choose_iff R m hm).2 h _ (by omega) j (by omega)
+
+omit [P.IsCrystallographic] [P.IsReduced] in
 /-- Over a field of characteristic `p`, `D(x)` is invertible if and only if every `|n_β(x)|` is `0`
 or `c p ^ r` with `1 ≤ c < p` (§4.1). -/
 theorem isUnit_weightProduct_iff_of_charP (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
@@ -1180,8 +1226,8 @@ theorem negWeightProduct_eq_mul {i : ι} (hi : i ∈ b.support) (x : M)
   rw [negWeightProduct, negWeightProduct, h₁, Finset.prod_map, ← Finset.prod_erase_mul _ _ hmem]
   congr 1
   refine Finset.prod_congr rfl fun j _ ↦ ?_
-  rw [Equiv.coe_toEmbedding, ← dotAction_ofIdx, ← RootPairing.weylGroupToPerm_ofIdx_apply,
-    shiftedPairing_dotAction]
+  rw [Equiv.coe_toEmbedding, ← latticeDotAction_ofIdx, ← RootPairing.weylGroupToPerm_ofIdx_apply,
+    shiftedPairing_latticeDotAction]
 
 end Admissible
 
@@ -1195,7 +1241,7 @@ variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R}
   [Algebra.FiniteType R H] [Algebra.Smooth R H] [ConnectedSpace (PrimeSpectrum R)] {r : ℕ}
   {P : Pinning R H r} {ι N : Type*} [AddCommGroup N]
   {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N} {b : Φ.Base}
-  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced] (hb : IsNegativeBorel P b)
+  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] (hb : IsNegativeBorel P b)
 
 include hb
 
@@ -1222,11 +1268,11 @@ theorem isZero_derivedInduction_of_singular {x : ULift.{u} (Fin r) →₀ ℤ}
 /-- Bott's theorem for a regular weight `x` (§4.5): if `D⁻(x)` is a unit in `R` and `w • x` is
 dominant, then `R^q ind x` is `ind (w • x)` for `q = ℓ(w)` and zero otherwise. The length of `w` is
 the number of its inversions. The isomorphism is one of representations of the group. -/
-theorem derivedInduction_of_dotAction_mem_dominantChamber {x : ULift.{u} (Fin r) →₀ ℤ}
+theorem derivedInduction_of_latticeDotAction_mem_dominantChamber {x : ULift.{u} (Fin r) →₀ ℤ}
     (hD : IsUnit (negWeightProduct Φ b x : R)) {w : Φ.weylGroup}
-    (hw : dotAction Φ b w x ∈ dominantChamber Φ b)
+    (hw : latticeDotAction Φ b w x ∈ dominantChamber Φ b)
     {χ ψ : GroupLike R (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x)
-    (hψ : HasWeight P ψ (dotAction Φ b w x)) :
+    (hψ : HasWeight P ψ (latticeDotAction Φ b w x)) :
     (∀ q, q ≠ (inversionsFinset Φ b w).card →
       Limits.IsZero ((derivedInduction (restriction P.borel) q).obj (characterComodule χ))) ∧
     Nonempty ((derivedInduction (restriction P.borel) (inversionsFinset Φ b w).card).obj
@@ -1236,14 +1282,14 @@ theorem derivedInduction_of_dotAction_mem_dominantChamber {x : ULift.{u} (Fin r)
 
 /-- *Dominant weights* (§4.5): `R^q ind x = 0` for `q > 0` and `x` dominant, with no condition on
 `R`. -/
-theorem isZero_derivedInduction_of_mem_dominantChamber {x : ULift.{u} (Fin r) →₀ ℤ}
+theorem isZero_derivedInduction_succ_of_mem_dominantChamber {x : ULift.{u} (Fin r) →₀ ℤ}
     (hx : x ∈ dominantChamber Φ b) {χ : GroupLike R (CommHopfAlgCat.quotient H P.borel)}
     (hχ : HasWeight P χ x) (q : ℕ) :
     Limits.IsZero ((derivedInduction (restriction P.borel) (q + 1)).obj (characterComodule χ)) := by
-  have h : dotAction Φ b 1 x = x := by simp [dotAction]
+  have h : latticeDotAction Φ b 1 x = x := by simp [latticeDotAction]
   have hD : IsUnit (negWeightProduct Φ b x : R) := by
     simp [negWeightProduct_of_mem_dominantChamber Φ b hx]
-  exact (derivedInduction_of_dotAction_mem_dominantChamber hb hD (w := 1) (h.symm ▸ hx) hχ
+  exact (derivedInduction_of_latticeDotAction_mem_dominantChamber hb hD (w := 1) (h.symm ▸ hx) hχ
     (h.symm ▸ hχ)).1 _ (by simp)
 
 /-- `ind x` is free of finite rank over `R`, and it is zero if and only if `x` is not dominant
@@ -1259,10 +1305,10 @@ theorem free_induced_character {x : ULift.{u} (Fin r) →₀ ℤ}
 /-- *Minimal weights* (§4.5). Let `x` be dominant with no smaller dominant weight, for example
 `x = 0`. Then the conclusion of Bott's theorem holds for every `w • x`, with no condition on `R`.
 The degree is `ℓ(w⁻¹) = ℓ(w)`. -/
-theorem derivedInduction_dotAction_of_minimal {x : ULift.{u} (Fin r) →₀ ℤ}
+theorem derivedInduction_latticeDotAction_of_minimal {x : ULift.{u} (Fin r) →₀ ℤ}
     (hx : x ∈ dominantChamber Φ b) (hmin : ∀ y ∈ dominantChamber Φ b, Φ.rootLE b y x → y = x)
     (w : Φ.weylGroup) {χ ψ : GroupLike R (CommHopfAlgCat.quotient H P.borel)}
-    (hχ : HasWeight P χ x) (hψ : HasWeight P ψ (dotAction Φ b w x)) :
+    (hχ : HasWeight P χ x) (hψ : HasWeight P ψ (latticeDotAction Φ b w x)) :
     (∀ q, q ≠ (inversionsFinset Φ b w).card →
       Limits.IsZero ((derivedInduction (restriction P.borel) q).obj (characterComodule ψ))) ∧
     Nonempty ((derivedInduction (restriction P.borel) (inversionsFinset Φ b w).card).obj
@@ -1297,7 +1343,7 @@ variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R}
   [Algebra.FiniteType R H] [Algebra.Smooth R H] [ConnectedSpace (PrimeSpectrum R)] {r : ℕ}
   {P : Pinning R H r} {ι N : Type*} [AddCommGroup N]
   {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N} {b : Φ.Base}
-  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced] (hb : IsNegativeBorel P b)
+  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] (hb : IsNegativeBorel P b)
 
 include hb
 
@@ -1338,16 +1384,16 @@ section Small
 open TauCeti RootPairing
 
 variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
-  [Finite ι] [P.IsCrystallographic] [P.IsReduced] [P.flip.IsReduced]
+  [Finite ι] [P.IsCrystallographic] [P.IsReduced]
 
 /-- A weight `x` is *`p`-small* if it is dominant and `n_β(x) ≤ p` for every positive root `β`
 (§7.2). -/
-def IsSmall (p : ℕ) (x : M) : Prop :=
+def IsPSmall (p : ℕ) (x : M) : Prop :=
   x ∈ dominantChamber P b ∧ ∀ i, b.IsPos i → shiftedPairing P b x i ≤ p
 
 /-- A `p`-small weight is admissible over every field of characteristic `p` (§7.2). -/
-theorem IsSmall.isUnit_weightProduct (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
-    {x : M} (hx : IsSmall P b p x) : IsUnit (weightProduct P b x : k) := by
+theorem IsPSmall.isUnit_weightProduct (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
+    {x : M} (hx : IsPSmall P b p x) : IsUnit (weightProduct P b x : k) := by
   have hp : p.Prime := Fact.out
   refine isUnit_weightProduct_of_isUnit_factorial P b k hp.one_le (fun i hi ↦ ?_) ?_
   · rw [abs_of_pos (shiftedPairing_pos P b hx.1 hi)]
@@ -1357,8 +1403,8 @@ theorem IsSmall.isUnit_weightProduct (k : Type*) [Field k] (p : ℕ) [Fact p.Pri
     omega
 
 /-- A dominant weight below a `p`-small weight is `p`-small (§7.2). -/
-theorem IsSmall.of_rootLE {p : ℕ} {x y : M} (hx : IsSmall P b p x) (hy : y ∈ dominantChamber P b)
-    (hyx : P.rootLE b y x) : IsSmall P b p y := by
+theorem IsPSmall.of_rootLE {p : ℕ} {x y : M} (hx : IsPSmall P b p x) (hy : y ∈ dominantChamber P b)
+    (hyx : P.rootLE b y x) : IsPSmall P b p y := by
   refine ⟨hy, fun i hi ↦ ?_⟩
   have : Nonempty ι := ⟨i⟩
   -- A positive root with the largest value of `n(y)` pairs nonnegatively with every simple root.
@@ -1404,7 +1450,7 @@ open TauCeti RootPairing AlgebraicGeometry CommHopfAlgCat TauCeti.CommHopfAlgCat
 
 variable {r : ℕ} {ι N : Type*} [AddCommGroup N]
   {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N} {b : Φ.Base}
-  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced]
+  [Finite ι] [Φ.IsCrystallographic] [Φ.IsReduced]
 
 section Field
 
@@ -1415,11 +1461,13 @@ variable {k : Type u} [Field k] {H : CommHopfAlgCat.{u} k} [Algebra.FiniteType k
 include hb
 
 /-- The top cohomology is a Weyl module (§7.1): for `x` dominant and `w₀` the longest element,
-`R^N ind (w₀ • x)` is the dual of `ind (-w₀ x)`, where `N` is the number of positive roots. There is
-no condition on `x`. The representation `ind (-w₀ x)` is finite-dimensional by §4.5. -/
+`R^N ind (w₀ • x)` is the dual of `ind (-w₀ x)`, where `N` is the number of positive roots. Here `x`
+need not be admissible. The representation `ind (-w₀ x)` is finite-dimensional by
+§4.5. -/
 theorem nonempty_derivedInduction_top_iso_dual (hx : x ∈ dominantChamber Φ b) {w₀ : Φ.weylGroup}
     (hw₀ : ∀ i, b.IsPos i → ¬ b.IsPos (Φ.weylGroupToPerm w₀ i))
-    {ψ : GroupLike k (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ (dotAction Φ b w₀ x))
+    {ψ : GroupLike k (CommHopfAlgCat.quotient H P.borel)}
+    (hχ : HasWeight P χ (latticeDotAction Φ b w₀ x))
     (hψ : HasWeight P ψ (-(w₀ • x))) [Module.Finite k
       ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule ψ))] :
     letI := Comodule.dual k H
@@ -1484,8 +1532,9 @@ second is admissible and the first is not. -/
 example : binomialProduct 3 = 2 ∧ binomialProduct 4 = 9 := by decide
 
 variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
-  [Finite ι] [P.IsCrystallographic] [P.IsReduced] [P.flip.IsReduced]
+  [Finite ι] [P.IsCrystallographic] [P.IsReduced]
 
+omit [Finite ι] [P.IsCrystallographic] [P.IsReduced] in
 /-- §4.1: `s_α • 0 = -α` for `α` simple. No half sum of roots is needed. -/
 theorem dotReflection_zero {i : ι} (hi : i ∈ b.support) : dotReflection P b i 0 = -P.root i := by
   simp [dotReflection, shiftedPairing_of_mem_support P b hi]
@@ -1528,7 +1577,7 @@ example {R : Type u} [CommRing R] [Nontrivial R] [ConnectedSpace (PrimeSpectrum 
 variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R} [Algebra.FiniteType R H]
   [Algebra.Smooth R H] [ConnectedSpace (PrimeSpectrum R)] {r : ℕ} {G : Pinning R H r}
   {N' : Type*} [AddCommGroup N'] {Φ : RootPairing ι ℤ (ULift.{u} (Fin r) →₀ ℤ) N'} {b' : Φ.Base}
-  [Φ.IsCrystallographic] [Φ.IsReduced] [Φ.flip.IsReduced]
+  [Φ.IsCrystallographic] [Φ.IsReduced]
 
 /-- §4.5: `R¹ ind (-α) ≅ ind 0` for `α` simple, over every `R`. With `B⁺` in place of `B⁻`, or with
 the opposite sign in the shift, the weight on the left would be `α`. -/

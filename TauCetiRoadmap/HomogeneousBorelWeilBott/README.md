@@ -31,8 +31,8 @@ characteristic zero, and computes syzygies with it. Jiang extends this form to d
 complexes over any base over `ℚ`. Kapranov, and later Kuznetsov and Polishchuk, used
 it to find exceptional collections on homogeneous spaces. Snowden and Wiles used the sections of
 dominant line bundles over a general base to lift representations of small norm from characteristic
-`p`, as a step towards their theorem on the images of Galois representations. The setting for all of
-these is the theory of reductive group schemes in SGA 3, retold by Conrad, where `G/Q` is
+`p`, as a step towards their theorem on the images of Galois representations. A common setting
+for these is the theory of reductive group schemes in SGA 3, retold by Conrad, where `G/Q` is
 smooth and proper over any base. This roadmap proves the theorem in that setting. The base and the
 torsor are arbitrary, and the only condition is that certain binomial coefficients are invertible. Dominant
 weights need none.
@@ -112,13 +112,17 @@ reductive group schemes that are not split.
 
 **Weights.** `ρ` is the half-sum of the positive roots. It may lie outside `X`. The integer
 `⟨λ + ρ, β^∨⟩ = ⟨λ, β^∨⟩ + ht(β^∨)` is written `n_β(λ)` in §0.11. The dot action is
-`s_α • λ = λ − (⟨λ, α^∨⟩ + 1)α` for `α` simple, which preserves `X`.
+`s_α • λ = λ − (⟨λ, α^∨⟩ + 1)α` for `α` simple, which preserves `X`. Weights are ordered by `ν ≤ λ` if
+`λ − ν` is a sum of positive roots. For `λ` dominant put `∇(λ) = ind_{B⁻}^G λ` and `Δ(λ) = ∇(−w₀λ)^*`, with
+`w₀` the longest element of the Weyl group. Over a field, `L(λ)` is the simple representation of highest
+weight `λ` (ReductiveGroups §10B).
 
-**Torsors and associated modules.** A `G`-torsor `𝒫 → S` is for the fpqc topology, with `G` acting
-on the right. `𝓔(V) = 𝒫 ×^H V` is the quotient of `𝒫 × V` by `(th, v) ∼ (t, hv)`. A section is a
-function with `f(th) = h^{-1}f(t)`. For a character `λ ∈ X`, extended to `B⁻`, `𝓛(λ) = 𝓔(λ)`. On
-`SL₂/B⁻ = ℙ¹` the fundamental weight gives `𝒪(1)`. This is SchubertGeometry's `L(λ)`. LieGroups uses
-`B⁺` and `L_μ`, which corresponds to `𝓛(−w₀μ)`.
+**Torsors and associated modules.** A `G`-torsor `𝒫 → S` is for the fpqc topology, with `G` acting on the
+right. For an `H`-torsor `𝒫` and a representation `V` of `H`, `𝓔(V) = 𝒫 ×^H V` is the quotient of `𝒫 × V` by
+`(th, v) ∼ (t, hv)`. A section is a function with `f(th) = h^{-1}f(t)`. For a character `λ ∈ X`, extended to
+`B⁻`, `𝓛(λ) = 𝓔(λ)`. On `SL₂/B⁻ = ℙ¹` the fundamental weight gives `𝒪(1)`. SchubertGeometry writes `L(λ)`
+for this line bundle. Here `L(λ)` is always a simple representation. LieGroups uses `B⁺` and `L_μ`, which
+corresponds to `𝓛(−w₀μ)`.
 
 **Projective bundles.** `ℙ(W)` classifies rank-one quotients of `W`, so `π_*𝒪(1) = W`.
 
@@ -181,13 +185,14 @@ let `A` be an object with `R^q F(A) = 0` for `q ≠ a`. Prove:
   for `q ≠ a`: `R^{n+a}(gp)_*M ≅ R^n g_*(R^a p_*M)` for `n ≥ 0`, and `R^n(gp)_*M = 0` for `n < a`.
 - If all `R^q F(A)` vanish, so do all `R^n(G ∘ F)(A)`.
 
-*Route.* Let `A → I^•` be an injective resolution and `K^• = F(I^•)`. The terms `K^n` are `G`-acyclic,
-and `K^•` is exact except in degree `a`. The boundaries `B^n` for `n ≤ a` are `G`-acyclic, by
-induction from `B^0 = 0`. The cycles `Z^a` have the resolution `K^a → K^{a+1} → ⋯` by `G`-acyclic
-objects, and `0 → B^a → Z^a → R^a F(A) → 0` is exact. So `R^n G(Z^a)`, and hence
-`R^n G(R^a F(A))` for `n ≥ 1`, is the cohomology of `G(K^•)` in degree `n + a`. For `n = 0` divide
-by `G(B^a)`. No spectral sequence is used. For schemes, `p_*` maps injective modules to flasque ones,
-which are acyclic for `g_*`. No flatness of `p` is needed.
+*Route.* Let `A → I^•` be an injective resolution and `K^• = F(I^•)`. The terms `K^n` are `G`-acyclic, and
+`K^•` is exact except in degree `a`. The boundaries `B^n` for `n ≤ a` are `G`-acyclic, by induction from
+`B^0 = 0`. The cycles `Z^a` have the resolution `K^a → K^{a+1} → ⋯` by `G`-acyclic objects, and
+`0 → B^a → Z^a → R^a F(A) → 0` is exact. So `R^n G(Z^a)`, and hence `R^n G(R^a F(A))` for `n ≥ 1`, is the
+cohomology of `G(K^•)` in degree `n + a`. For `n = 0` divide by `G(B^a)`. This is the case of one nonzero
+row of the spectral sequence of a composite functor (Tau Ceti
+`CategoryTheory.Functor.rightDerivedCompSpectralSequence`), but the argument does not use it. For schemes,
+`p_*` maps injective modules to flasque ones, which are acyclic for `g_*`. No flatness of `p` is needed.
 
 *Source:* Andersen (1979a), Corollary 1.3, for `G/B → G/P` over an algebraically closed field.
 
@@ -296,8 +301,8 @@ Lemma 10.131.13 (Tag 00RW), sends `da` to `1 ⊗ a − a ⊗ 1`. It differs from
 
 ### 0.6 Base change for complexes of flat modules
 
-Let `R` be a ring, `C^•` a complex of flat `R`-modules with `C^n = 0` for `n` large, and `i` an integer
-such that `H^j(C^•)` is flat over `R` for all `j > i`. Prove:
+Let `R` be a ring, `C^•` a complex of `R`-modules with `C^n = 0` for `n` large, and `i` an integer such
+that `C^j` and `H^j(C^•)` are flat over `R` for all `j > i`. Prove:
 
 - `H^i(C^•) ⊗_R M → H^i(C^• ⊗_R M)` is an isomorphism for every `R`-module `M`. In particular
   `H^i(C^•) ⊗_R R′ ≅ H^i(C^• ⊗_R R′)` for every `R`-algebra `R′`.
@@ -358,7 +363,7 @@ linearized module on `Spec R` by the inverse of `φ` at `g`. This gives a left a
 *Needs:* §§0.2, 0.3 and 0.5; SchemeAndStackFoundations §1.1; Tau Ceti
 `TauCeti.SchemeAction.Linearization`, `TauCeti.SchemeAction.LinearizedModules`,
 `CategoryTheory.CommSq.higherDirectImageBaseChange_horiz_comp`,
-`TauCeti.ComoduleCat`. For invertible modules the operations are EquivariantIntersectionTheory §1.1.
+`TauCeti.ComoduleCat`; EquivariantIntersectionTheory §1.1, for the operations on invertible modules.
 
 **Checks.**
 
@@ -388,13 +393,19 @@ Let `G` be a flat affine group scheme over a ring `R`, `H ⊆ G` a flat closed s
   `G`-linearized relatively ample line bundle.
 - *Two subgroups.* Let `H ⊆ H′ ⊆ G` be flat closed subgroups such that `𝒫/H`, `𝒫/H′` and `H′/H` are
   schemes. The pullback of `𝒫/H → 𝒫/H′` along `𝒫 → 𝒫/H′` is the projection `𝒫 × H′/H → 𝒫`.
-- *Induced quotient torsors.* If `H = U ⋊ L` with `U` and `L` flat, and `𝒫/U` is a scheme, then
-  `𝒫/U → 𝒫/H` is an `L`-torsor.
+- *Induced quotient torsors.* If `H = U ⋊ L` with `U` and `L` flat, and `𝒫/H` is a scheme, then `𝒫/U` is a
+  scheme, affine over `𝒫/H`, and `𝒫/U → 𝒫/H` is an `L`-torsor.
+- *Descent with an ample line bundle.* Let `S′ → S` be an fpqc covering, and `X′` a quasi-compact `S′`-scheme
+  with a descent datum and a relatively ample line bundle to which the datum lifts. Then `X′` descends to a
+  scheme over `S`, and so does the line bundle.
 
 *Route.* For uniqueness and sections use descent of morphisms along `j`. For existence descend `G/H × 𝒫`
-from `𝒫` to `S`, by descent of affine morphisms or of morphisms with a relatively ample line bundle.
+from `𝒫` to `S`, by descent of affine morphisms or by the last item. `𝒫/U` is `𝒫 ×^H L`, which is affine
+over `𝒫/H` by descent along `𝒫 → 𝒫/H`. For the last item let `f′ : X′ → S′` and let `M` be the line bundle.
+Then `X′` is an open subscheme of the relative `Proj` of `⊕_n f′_*M^{⊗n}`. These modules commute with flat base
+change, so the algebra descends, and the open subscheme with it.
 
-*Needs:* SchemeAndStackFoundations §§1.1 and 1.15–1.16; Tau Ceti
+*Needs:* SchemeAndStackFoundations §§1.1, 1.1a and 1.15–1.16; Tau Ceti
 `CategoryTheory.GrothendieckTopology.IsTorsor`,
 `CommHopfAlgCat.isTorsor_representedQuotientProjection`,
 `CommHopfAlgCat.representedQuotientReductionEquiv`.
@@ -430,7 +441,7 @@ its right derived functors. Prove:
 flat base change map injectives to acyclic objects. Transitivity is §0.2.
 
 *Sources:* Jantzen (1985), I.4.2, I.4.5(c), I.4.7(b), I.4.8 and I.4.13(b); Andersen (1983), Lemma 1.13,
-1.16 and 1.18, over a principal ideal domain.
+Proposition 1.16 and Theorem 1.18, over a principal ideal domain.
 
 *Needs:* §0.2; ReductiveGroups §1.1; Tau Ceti `TauCeti.ComoduleCat.inducedFunctor`,
 `TauCeti.ComoduleCat.instEnoughInjectivesOfFlat`, `TauCeti.ComoduleCat.retractCofreeOfInjective`,
@@ -539,7 +550,9 @@ Prove:
       c_d((x ∧ y)^d) = ∑_{i=0}^d (−1)^i binom(d, i) x^{d−i}y^i ⊗ x^i y^{d−i}.
 
 - The map `(Sym^d W)^∨ ⊗ (det W)^{⊗d} → Sym^d W` given by `c_d` is an isomorphism if and only if
-  `binom(d, i)` is invertible on `Y` for `0 ≤ i ≤ d`.
+  `binom(d, i)` is invertible on `Y` for `0 ≤ i ≤ d`. For `W` free with basis `x, y` this map is, up to the
+  sign `(−1)^d`, Tau Ceti's `TauCeti.binaryFormDual`, and `TauCeti.binaryFormDualEquiv` is the "if"
+  direction. The converse and the statement for bundles are new.
 - Let `Γ^d W ⊆ W^{⊗d}` be the symmetric tensors, and use `W ≅ W^∨ ⊗ det W` to identify
   `(Sym^d W)^∨ ⊗ (det W)^{⊗d}` with `Γ^d W`. The map becomes, up to the sign `(−1)^d` that depends on
   the choice of this isomorphism, the composite `Γ^d W → W^{⊗d} → Sym^d W`. It sends
@@ -555,6 +568,7 @@ The last item is `Nat.forall_not_dvd_choose_iff` in Tau Ceti, where `c = p` is a
 opposite direction, which is an isomorphism when `1, …, d` are invertible.
 
 *Needs:* Mathlib `SymmetricAlgebra`, `Nat.choose`; Tau Ceti `Nat.forall_not_dvd_choose_iff`,
+`TauCeti.binaryFormDual`, `TauCeti.binaryFormDualEquiv`,
 `TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.symmetricPower`,
 `TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.determinant`.
 
@@ -568,15 +582,15 @@ opposite direction, which is an isomorphism when `1, …, d` are invertible.
 
 ## Layer 1: `ℙ¹`-fibrations
 
-This layer uses no group and no hypothesis on the base. It owns the theorem for a general
+This layer uses no reductive group and no hypothesis on the base. It owns the theorem for a general
 `ℙ¹`-fibration. For the projections `G/B⁻ → G/P_α` the torus characters on the fibres and the Demazure
 operators are SchubertGeometry §3.3.
 
 ### 1.1 Fibrations and fibre degree
 
-A *`ℙ¹`-fibration* is a quasi-compact and quasi-separated morphism `p : X → Y` for which there are flat
-morphisms `Y_i → Y`, forming an fpqc cover, and bundles `W_i` of rank two on `Y_i`, with
-`X ×_Y Y_i ≅ ℙ(W_i)` over `Y_i`. A line bundle `L` on `X` has *fibre degree* `d` if, for some such cover, it
+A *`ℙ¹`-fibration* is a morphism `p : X → Y` for which there are flat morphisms `Y_i → Y`, forming an fpqc
+cover, and bundles `W_i` of rank two on `Y_i`, with `X ×_Y Y_i ≅ ℙ(W_i)` over `Y_i`. By descent `p` is then
+quasi-compact and separated. A line bundle `L` on `X` has *fibre degree* `d` if, for some such cover, it
 becomes isomorphic to `𝒪(d)`. If `Y` is not empty, `d` is unique. Prove:
 
 - The definition is stable under base change. `p` is smooth and proper of relative dimension `1`, and
@@ -590,16 +604,18 @@ becomes isomorphic to `𝒪(d)`. If `Y` is not empty, `d` is unique. Prove:
 - *Rank-two models.* `X ≅ ℙ(W)` over `Y` for a rank-two bundle `W` on `Y` if and only if `X` carries a
   line bundle of odd fibre degree. If `L` has degree `2a + 1`, take `W = p_*(L ⊗ ω^{a})`.
 
-*Route.* Each statement about direct images holds on the cover by the formula for a projective bundle,
-and descends by §0.1. The theorem on cohomology and base change is not used, because the cover is part
-of the data. That a smooth proper morphism with
-geometric fibres `ℙ¹` is such a fibration is true, but is not a target.
+*Route.* Each statement about direct images holds on the cover by the formula for the direct images of
+`𝒪(d)` on a projective bundle (Stacks Project, Lemma 30.8.4, Tag 01XX), which SchemeKTheoryOperations §5.3
+proves with its base change. It descends by §0.1. The theorem on cohomology and base change is not used,
+because the cover is part of the data. That a smooth proper morphism with geometric fibres `ℙ¹` is such a
+fibration is true, but is not a target.
 
 *Source:* Demazure (1968), no. 1 with Remark 1, for the fibre degree as a homomorphism, its kernel, the
 degree of `ω` and the model `ℙ(p_*L)` for `L` of degree one; no. 2 for the ranks, over a base over `ℚ`.
 
 *Needs:* §0.1; SchemeKTheoryOperations §5.3; StableReduction §0.1; SchemeAndStackFoundations §§0.11,
-1.1 and 2.6.
+1.1 and 2.6; Tau Ceti `symmetricPowerIsoPushforwardTwistingSheaf`, for `π_*𝒪(d) ≅ Sym^d W`, and
+`isZero_higherDirectImage_projection_of_rank_le`, for `q ≥ 2` on the cover.
 
 **Checks.**
 
@@ -622,7 +638,9 @@ Prove:
   `cohomologyOneDifferentialsLinearEquiv`.
 
 *Needs:* §§0.5 and 1.1; Tau Ceti
-`TauCeti.AlgebraicGeometry.projectiveLine.cohomologyOneDifferentialsLinearEquiv`.
+`TauCeti.AlgebraicGeometry.projectiveLine.cohomologyOneDifferentialsLinearEquiv`, which
+`cohomologyOneDifferentialsLinearEquiv_eq_relativeDifferentialsResidueTrace` compares with the trace by
+residues over a field.
 
 **Checks.**
 
@@ -639,18 +657,19 @@ Let `L` have fibre degree `d ≥ 0` on a `ℙ¹`-fibration, and let `A` be a lin
 
 the second by §1.2, and that the other direct images vanish.
 
+Prove also the *form of any rank*. If `p` becomes, on a flat cover, the bundle of rank-one quotients of a
+bundle of rank `r ≥ 2`, `L` becomes `𝒪(d)` with `d ≥ 0` and `A` becomes `𝒪(−r)`, then
+`R^{r−1}p_*(L^∨ ⊗ A) ≅ (p_*L)^∨ ⊗ R^{r−1}p_*A`. This includes Severi–Brauer schemes.
+
 *Route.* The evaluation `p^*p_*L → L` is surjective. Its kernel `M` is locally free of rank `d` and is
 `𝒪(−1)^d` on the fibres. Dualize and tensor with `A` to get
 `0 → L^∨ ⊗ A → p^*(p_*L)^∨ ⊗ A → M^∨ ⊗ A → 0`. The last term is `𝒪(−1)^d` on the fibres, so it has no
 direct images. On the cover, `M` is the tensor product of `𝒪(−1)` with a bundle pulled back from the
-base, which proves the vanishing by the projection formula. The projection formula gives the result.
+base, which proves the vanishing by the projection formula. The projection formula gives the result. The
+form of any rank holds on the cover by Tag 01XX, that is SchemeKTheoryOperations §5.3, and descends by §0.1.
+For `r = 2` it gives a second proof.
 
-*The form of any rank.* If `p` becomes the bundle of rank-one quotients of a bundle of rank `r ≥ 2`,
-`L` becomes `𝒪(d)` with `d ≥ 0` and `A` becomes `𝒪(−r)`, then
-`R^{r−1}p_*(L^∨ ⊗ A) ≅ (p_*L)^∨ ⊗ R^{r−1}p_*A`. It follows from SchemeKTheoryOperations §5.3 on the
-cover. It includes Severi–Brauer schemes. For `r = 2` it gives a second proof.
-
-*Needs:* §§0.3 and 1.1–1.2; SchemeKTheoryOperations §5.3; Tau Ceti
+*Needs:* §§0.1, 0.3 and 1.1–1.2; SchemeKTheoryOperations §5.3; Tau Ceti
 `TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso`.
 
 **Checks.**
@@ -661,7 +680,7 @@ cover. It includes Severi–Brauer schemes. For `r = 2` it gives a second proof.
 - The real conic with `L = ω^{-1}`: `H¹(ω²)` is dual to `H⁰(ω^{-1})`, both of dimension `3`.
 - This is a duality and not a reflection: `(p_*L)^∨` is not `p_*` of a line bundle in general.
 
-### 1.4 The diagonal map
+### 1.4 The map `θ_L`
 
 Let `L` have fibre degree `d ≥ 0` and put `K = L^∨ ⊗ ω^{-d}`, also of fibre degree `d`. Prove:
 
@@ -685,6 +704,12 @@ The norm `Sym^d W → Γ^d W` gives a map the other way, whose composites with `
 isomorphism only if `d!` is invertible, and then it is, up to normalization, Demazure's isomorphism.
 `θ_L` is defined over every base and is an isomorphism under a weaker condition. Some hypothesis is
 necessary: see the last Check.
+
+*Route.* The first two items are §§0.4 and 0.5. For the binary copairing let `K₁` be the kernel of
+`pr₁^*W → pr₁^*𝒪(1)` on `ℙ(W) ×_Y ℙ(W)`. The diagonal is the zero scheme of the composite
+`K₁ → W → pr₂^*𝒪(1)`. Since `K₁ ≅ det W ⊗ pr₁^*𝒪(−1)`, this composite is a section of
+`𝒪(1, 1) ⊗ (det W)^{-1}`, and it is `x ⊗ y − y ⊗ x` up to sign. Its `d`-th power gives `c_d`, and the criterion
+is §0.12.
 
 *Source:* Demazure (1968), nos. 1–2, over a base on which `1, …, d` are invertible; Weyman,
 (4.2.1)–(4.2.2), for `ℙ(W)` in characteristic zero; Andersen (1979a), Corollary 3.2, for the condition
@@ -755,7 +780,9 @@ trivializes `𝒫` the two complexes become isomorphic.
 
 *Source:* Jantzen (1985), I.5.11(a), for `G → G/H` with `G` and `H` flat.
 
-*Needs:* AutomorphicBundles §0.4; SchemeAndStackFoundations §1.1.
+*Needs:* AutomorphicBundles §0.4; SchemeAndStackFoundations §1.1; Tau Ceti
+`TauCeti.ComoduleAlgebra.baseChangeContractedProductEquiv`,
+`TauCeti.ComoduleAlgebra.exact_contractedProductMap`, for `𝒫` and `S` affine.
 
 **Checks.**
 
@@ -807,8 +834,8 @@ module on `G/H` is a module on `G` linearized for `G × H`. By the same statemen
 For representations of rank one, `H = B⁻` or `Q` and `R` a field, this is SchubertGeometry §3.1, which
 also determines when two linearizations have the same underlying line bundle.
 
-*Needs:* §§0.7, 0.8 and 2.2; AutomorphicBundles §0.4. For invertible modules this is
-EquivariantIntersectionTheory §1.4.
+*Needs:* §§0.7, 0.8 and 2.2; AutomorphicBundles §0.4; EquivariantIntersectionTheory §1.4, for invertible
+modules.
 
 **Checks.**
 
@@ -893,6 +920,8 @@ every `R`-algebra `A`, so the isomorphisms on the cover agree on overlaps and de
 cobar resolution is split over `R`, so its associated sequence on `𝒫/H` is exact for every `S`. Its terms are
 cofree, and `𝒫 → 𝒫/H` and `𝒫 → S` are affine, so they are acyclic for `f_*`.
 
+*Source:* Andersen (1983), Theorem 1.18, the universal coefficient theorem over a principal ideal domain.
+
 *Needs:* §§0.1, 0.6, 0.8, 0.9 and 2.1–2.5; Tau Ceti `TauCeti.Comodule.quasiIso_toCobarResolution`.
 
 **Checks.**
@@ -934,7 +963,7 @@ SchubertGeometry's isomorphism `G/Q ≅ Par_t(G)`. The tangent bundle of `𝒫/Q
 is the dual of `det(Lie P)` for the universal parabolic `P ⊆ 𝒢`. It is the dual of the canonical bundle,
 because `G` acts trivially on `det(Lie G)`, so that `det(Lie 𝒢)` is trivial.
 
-*Needs:* §§0.8 and 2.2–2.3; SchubertGeometry §1.0; ReductiveGroups §§9D.4 and 9D.8;
+*Needs:* §§0.8, 0.10 and 2.2–2.3; SchubertGeometry §1.0; ReductiveGroups §§9D.4 and 9D.8;
 GroupSchemesOverABase §6.1; SchemeAndStackFoundations §1.1.
 
 **Checks.**
@@ -977,19 +1006,20 @@ has weight `−α`. The last item is §1.1.
 
 ### 4.1 Weights
 
-For `λ ∈ X` let `n_β = |n_β(λ)|` in the notation of §0.11, and put
+For `λ ∈ X`, with `n_β(λ)` as in §0.11, put
 
-    D(λ) = ∏_β ∏_{i=0}^{n_β − 1} binom(n_β − 1, i),
+    D(λ) = ∏_β ∏_{i=0}^{|n_β(λ)| − 1} binom(|n_β(λ)| − 1, i),
 
-over the positive roots with `n_β ≥ 1`. Let `D⁻(λ)` be the product of the factors of those `β` with
+over the positive roots `β` with `n_β(λ) ≠ 0`. Let `D⁻(λ)` be the product of the factors of those `β` with
 `n_β(λ) < 0`. Call `λ` *admissible* on `S` if `D(λ)` is invertible on `S`. Prove:
 
-- `λ` is admissible if `(m − 1)!` is invertible on `S`, where `m ≥ 1` is an integer with `n_β ≤ m` for all
-  `β`. Over a field of characteristic `p` it is admissible if and only if every `n_β` is `0` or `c p^k` with
-  `1 ≤ c < p` and `k ≥ 0`.
+- Let `m ≥ 1` be an integer such that `(m − 1)!` is invertible on `S`. If `|n_β(λ)| ≤ m` for all `β`, then `λ`
+  is admissible. If `n_β(λ) ≥ −m` for all `β ∈ Φ⁺`, then `D⁻(λ)` is invertible on `S`.
+- Over a field of characteristic `p`, `λ` is admissible if and only if every `|n_β(λ)|` is `0` or `c p^k` with
+  `1 ≤ c < p` and `k ≥ 0`. `D⁻(λ)` is invertible if and only if this holds whenever `n_β(λ) < 0`.
 - `D(w • λ) = D(λ)` for every `w`. So admissibility is unchanged under the dot action.
 - `D⁻(λ)` divides `D(λ)`. If `λ` is dominant, `D⁻(λ) = 1`.
-- Let `α` be simple with `n_α(λ) < 0`, and put `d = n_α − 1 = ⟨s_α • λ, α^∨⟩`. Then `D⁻(λ)` is the product of
+- Let `α` be simple with `n_α(λ) < 0`, and put `d = −n_α(λ) − 1 = ⟨s_α • λ, α^∨⟩`. Then `D⁻(λ)` is the product of
   `D⁻(s_α • λ)` and the `binom(d, i)`, `0 ≤ i ≤ d`.
 
 *Needs:* §§0.11 and 0.12.
@@ -997,10 +1027,10 @@ over the positive roots with `n_β ≥ 1`. Let `D⁻(λ)` be the product of the 
 **Checks.**
 
 - `PGL₂` with root `α`: `ρ = α/2` is not in `X = ℤα`, and `s_α • 0 = −α` is.
-- `Sp₄`, weights `(a, b)` with `ρ = (2, 1)`: the numbers `n_β` are the absolute values of `a − b + 1`,
+- `Sp₄`, weights `(a, b)` with `ρ = (2, 1)`: the numbers `n_β(λ)` are `a − b + 1`,
   `a + b + 3`, `a + 2` and `b + 1`.
-- `SL₂`, `λ = 3`, `p = 2`: `n = 4` and `λ` is admissible, although `3! = 0`.
-- `SL₂`, `λ = 2`, `p = 2`: `n = 3`, so `λ` is not admissible, but `D⁻(λ) = 1`. For `s_α • λ = −4` both
+- `SL₂`, `λ = 3`, `p = 2`: `n_α(λ) = 4` and `λ` is admissible, although `3! = 0`.
+- `SL₂`, `λ = 2`, `p = 2`: `n_α(λ) = 3`, so `λ` is not admissible, but `D⁻(λ) = 1`. For `s_α • λ = −4` both
   products are even.
 
 ### 4.2 The shift
@@ -1020,6 +1050,9 @@ The isomorphisms depend on the chosen reduced word. No independence is claimed.
 
 *Route.* The second statement is §1.5 for `p_α` and `𝓛(λ)`, by §3.2. The next two follow by the steps of
 §0.11, since §4.1 keeps `D⁻` invertible along them.
+
+*Source:* Demazure (1968), no. 6, for the second statement over `ℚ`; Andersen (1979a), Corollary 3.2(ii), and
+(1979b), Theorems 2.3(ii) and 2.9, over a field of characteristic `p`.
 
 *Needs:* §§0.11, 1.5, 2.5, 3.2 and 4.1.
 
@@ -1053,9 +1086,9 @@ characteristic zero; Andersen (1979b), Corollary 2.4, over a field of characteri
 
 **Checks.**
 
-- `μ = 0`: `n_β` is the height of `β^∨`. The statement gives `h_*𝒪 = 𝒪_S`, and it is proved here only
+- `μ = 0`: `n_β(0)` is the height of `β^∨`. The statement gives `h_*𝒪 = 𝒪_S`, and it is proved here only
   where `D(0)` is invertible, although it is true over every `S`.
-- `GL_n` and `λ = (λ_1, …, λ_n)`: `n_β` is `|(λ + ρ)_i − (λ + ρ)_j|`, and `w` sorts `λ + ρ`.
+- `GL_n` and `λ = (λ_1, …, λ_n)`: the `n_β(λ)` are the `(λ + ρ)_i − (λ + ρ)_j` for `i < j`, and `w` sorts `λ + ρ`.
 
 ### 4.4 The theorem over a field
 
@@ -1109,21 +1142,27 @@ socle of `∇(μ)` is `L(μ)`.
 For minimal weights work first over a field. Let `κ` be a weight with `d = ⟨κ, α^∨⟩ ≥ 0`. The kernel and the
 cokernel of `θ` for `𝓛(κ)` come from representations of `P_α` with weights `κ − iα`, `0 < i < d`, so their
 cohomology is built from that of the `𝓛(κ − iα)`. Let `κ⁺ + ρ` be the dominant conjugate of `κ + ρ`. The
-weight `κ − iα + ρ` lies inside the segment from `κ + ρ` to its reflection, so `(κ − iα)⁺ < κ⁺`. By
-induction every constituent `L(ν)` of the cohomology of `𝓛(κ)` has `ν ≤ κ⁺`. If `κ⁺ = μ` is minimal, the
+weight `κ − iα + ρ` lies inside the segment from `κ + ρ` to its reflection, so `(κ − iα)⁺ < κ⁺`. It follows
+that every constituent `L(ν)` of the cohomology of `𝓛(κ)` has `ν ≤ κ⁺`, by induction on `κ⁺` and then on the
+number of `β ∈ Φ⁺` with `n_β(κ) < 0`. If there is no such `β`, either `κ` is dominant and Kempf's theorem leaves
+only `∇(κ)`, or `⟨κ, α^∨⟩ = −1` for a simple `α` and the cohomology vanishes. Otherwise `n_α(κ) < 0` for a simple
+`α`, and `θ` for `𝓛(s_α • κ)` gives the step. If `κ⁺ = μ` is minimal, the
 kernel and the cokernel therefore have no cohomology, and `θ` induces isomorphisms on cohomology. This holds
 over every field, so it holds over `ℤ` with free cohomology, and §2.6 carries it to every `S`.
 
 *Source:* Snowden and Wiles, §3.1, for dominant weights and split `G` over a connected locally Noetherian
 base with `𝒫 = G`. For the second statement: Andersen (1979b), Corollary 2.4(ii), over a field of
-characteristic `p`, if `−p ≤ n_β(λ)` for the negative values.
+characteristic `p`, if `−p ≤ n_β(λ)` for the negative values. For sharpness: Andersen (1979a), Corollary 2.2
+and Theorem 3.5, which find the socle of `H¹(G/B, 𝓛(λ))` over an algebraically closed field. For minimal
+weights the argument is Andersen's, from his proof of the strong linkage principle; see his survey, §5.1,
+Proposition 5.5 and the first step of the induction for Theorem 5.1.
 
 *Needs:* §§1.3–1.5, 2.5–2.6, 3.2 and 4.1–4.2; SchubertGeometry §§5.5–5.6; ReductiveGroups §10B.
 
 **Checks.**
 
 - `μ = 0`: `h_*𝒪 = 𝒪_S` over every `S`.
-- `λ = −α` for `α` simple: the only negative value is `n_α = −1`, so `R¹h_*𝓛(−α) ≅ 𝒪_S` over every `S`.
+- `λ = −α` for `α` simple: the only negative value is `n_α(λ) = −1`, so `R¹h_*𝓛(−α) ≅ 𝒪_S` over every `S`.
 - `λ = −2ρ = w₀ • 0`: `R^N h_*ω_h ≅ 𝒪_S` over every `S`, by the statement on minimal weights. For `SL₃` the
   values `−1, −1, −2` give `D⁻(λ) = 1`. For `Sp₄` the value `−3` gives `binom(2, 1) = 2`.
 - *Bott's theorem fails* for `SL₃` and `λ = −2α₁` in characteristic `2`. See the third worked example.
@@ -1172,6 +1211,9 @@ Let `λ` be dominant for `L`. Prove:
 
 *Route.* By §5.1 the direct images along `h = f ∘ π` are those of §0.2 with one nonzero row. Every element
 `w` that occurs has minimal length in its coset, since `λ` is dominant for `L`.
+
+*Source:* Weyman, Theorem 4.1.8, for flag bundles of a vector bundle in characteristic zero, by the same
+argument.
 
 *Needs:* §§0.2, 0.7, 4.2–4.5 and 5.1; ReductiveGroups §§6.2 and 10B.
 
@@ -1321,7 +1363,8 @@ head `L(λ)`, `∇(λ)` has simple socle `L(λ)`, and `L(λ)` occurs once in eac
 are both `L(λ)`.
 
 *Source:* H. H. Andersen's survey, §4.1, for the first statement; Andersen (1983), Proposition 2.10, for the
-pairing over `ℤ`.
+pairing over `ℤ`. The second statement also follows from Jantzen's sum formula, whose terms cancel in pairs if
+`λ` is admissible. Andersen (1983) proves that formula for every `p`.
 
 *Needs:* §§0.3, 0.7, 2.5, 3.1 and 4.1–4.3; SchemeAndStackFoundations §§2.6 and 2.20; ReductiveGroups
 §§9D.4 and 10B.
@@ -1338,8 +1381,8 @@ pairing over `ℤ`.
 ### 7.2 Decomposition over a base
 
 Let `S` be a scheme and `Λ` a finite set of dominant weights that contains every dominant weight smaller
-than one of its members. Suppose that every `λ ∈ Λ` is admissible on `S`. Put `∇_S(λ) = ∇_ℤ(λ) ⊗_ℤ 𝒪_S` and
-`Δ_S(λ) = ∇_S(−w₀λ)^∨`. Prove:
+than one of its members. Suppose that every `λ ∈ Λ` is admissible on `S`. Put
+`∇_ℤ(λ) = ind_{B⁻}^G λ` over `ℤ`, `∇_S(λ) = ∇_ℤ(λ) ⊗_ℤ 𝒪_S` and `Δ_S(λ) = ∇_S(−w₀λ)^∨`. Prove:
 
 - *The canonical map.* For `λ ∈ Λ`, the map `Δ_S(λ) → ∇_S(λ)` that extends an isomorphism of the weight
   spaces of `λ` is an isomorphism. `Hom_G(∇_S(λ), ∇_S(μ))` is `𝒪_S` if `λ = μ`, and zero otherwise.
@@ -1438,7 +1481,7 @@ component acts trivially on one constituent, another constituent gives `dim V_K 
    and have `h⁰ = h¹ = 1`.
 2. *Differentials on the same `X`.* `Ω_X = Sym²𝒰` has weight `(0, −2)`, with sum `(2, −1)`, `ℓ = 1` and
    dominant weight `0`. So `H¹(Ω_X) = k` and the other groups vanish. In characteristic `2` the weight
-   is not admissible, since `n_β = 3` occurs, and §4.3 does not apply. But the only negative value is
+   is not admissible, since `|n_β(λ)| = 3` occurs, and §4.3 does not apply. But the only negative value is
    `−1`, so `D⁻ = 1`, and by §§4.5 and 5.2 `H¹(Ω_X) = R`, with no other cohomology, over every ring `R`.
 3. *Where the theorem fails.* Let `G = SL₃` and `λ = −2α₁`. Then `λ + ρ` has the values `−3, 3, 0` on
    `α₁^∨`, `α₂^∨` and their sum, so `λ` is singular. The value `−3` gives `binom(2, 1) = 2`. Where `2` is
@@ -1449,12 +1492,13 @@ component acts trivially on one constituent, another constituent gives `dim V_K 
 
 ## Downstream consumers
 
-**PotentialModularityAndCompatibleSystems §1.20** consumes §7.3. It needs every invariant lattice to split
+**PotentialModularityAndCompatibleSystems §1.20** is fed by §7.3. It needs every invariant lattice to split
 along the isotypic parts, and the irreducible parts to have reductions that are absolutely irreducible, of
 the expected dimension and pairwise non-isomorphic, at every sufficiently large prime `l`. §7.3 proves this
 for lattices stable under the group scheme, once the group is split, for every `l` for which the highest
 weights are `l`-small. If no simple factor acts trivially on a representation of dimension `n`, every
-`l ≥ n` will do. The passage from the group scheme to its group of `ℤ_l`-points, and the choice of the
+`l ≥ n` will do. That section cites Larsen for this comparison at large `l`, and §7.3 proves it with an
+explicit bound. The passage from the group scheme to its group of `ℤ_l`-points, and the choice of the
 primes, stay in that roadmap. Its §1.21, on residual irreducibility at a set of primes of density one, uses
 §1.20.
 
@@ -1470,39 +1514,43 @@ complexes.
 This roadmap owns the general facts of Layer 0; `ℙ¹`-fibrations with their trace, duality and reflection;
 exactness, change of group and direct images for the associated-module functor; Bott's theorem for the flag
 bundles of a torsor under a split reductive group; and its form for a reductive group scheme that need not
-be split. It also owns the decomposition theorem of §7.2 and its consequences for lattices in §7.3.
+be split. Layer 0 includes induction in positive degrees (§0.9) and parabolic subgroups over `ℤ` (§0.10). It
+also owns the decomposition theorem of §7.2 and its consequences for lattices in §7.3.
 
 It does not construct the associated-module functor, its tensor structure or its rank, which are
-AutomorphicBundles §0.4. The quotients `G/Q`, the minimal parabolics, the isomorphism
-`P_α/B⁻ ≅ ℙ¹`, the ampleness of `𝓛(λ)`, the Demazure operators, and the vanishing theorems in
-characteristic `p` are SchubertGeometry's. Induction, `∇(λ)`, `Δ(λ)`, parabolic subgroups and complete
+AutomorphicBundles §0.4. The quotients `G/Q`, the minimal parabolics, the isomorphism `P_α/B⁻ ≅ ℙ¹`, the
+ampleness of `𝓛(λ)`, the Demazure operators, and the vanishing theorems in characteristic `p` are
+SchubertGeometry's. Induction in degree zero, `∇(λ)`, `Δ(λ)`, parabolic subgroups over a field and complete
 reducibility in characteristic zero are ReductiveGroups'. The formula for a projective bundle of any rank is
-SchemeKTheoryOperations §5.3. The theorem on the complex flag manifold, with its analytic side, the
-residue pairing, the weights of the torus on the fibres and the reflection as a map of `G`-equivariant
-sheaves over `ℂ`, stays a target of LieGroups §§8.5–8.7; §6.1 is a comparison. Isotropic flag bundles
-and their tautological bundles are SchubertGeometry §1.6. The line bundles `𝓛(λ)` on `G/B⁻` over a base are
-GroupSchemesOverABase §6.1; §3.1 treats them for a torsor.
+SchemeKTheoryOperations §5.3. SchubertGeometry §5.6 transports its vanishing theorems to Schubert bundles of
+torsors. For the full flag bundle and dominant `λ`, §4.5 also identifies the direct image. The theorem on
+the complex flag manifold, with its analytic side, the residue pairing, the weights of the torus on the
+fibres and the reflection as a map of `G`-equivariant sheaves over `ℂ`, stays a target of LieGroups
+§§8.5–8.7; §6.1 is a comparison. Isotropic flag bundles and their tautological bundles are SchubertGeometry
+§1.6. The line bundles `𝓛(λ)` on `G/B⁻` over a base are GroupSchemesOverABase §6.1; §3.1 treats them for a
+torsor.
 
 Three roadmaps have cases of Layer 7. That `Δ(λ)` and `∇(λ)` are simple for `λ` in the closed lowest alcove
 is the case `q = 1` of QuantumGroupsAtRootsOfUnity §7.3, and with its §7.2 it gives the splitting of
 extensions there, both by linkage. For `GL_n` over the integers `𝒪` of a `p`-adic field and
 `⟨λ + ρ, β^∨⟩ ≤ p`, PotentialAutomorphyInfrastructure §§0.4 and 0.6 ask that `∇_𝒪(λ) ⊗ k` is simple, that
 extensions between two such reductions split, and that `∇_𝒪(λ)^* ≅ ∇_𝒪(−w₀λ)`. These are the case `G = GL_n`
-of §§7.1–7.3, which own the statements for every split `G`. IntegralWeylModulesOfGeneralLinearGroups bounds
+of §§7.1–7.3, which prove these statements for every split `G`. That §0.4 also asks that `∇_𝒪(λ)` is free of
+finite rank and commutes with base change, which is part of §4.5. IntegralWeylModulesOfGeneralLinearGroups bounds
 the exponent of `∇_𝒪(λ)/Δ_𝒪(λ)` for `GL_N` and every `λ`, so that the two lattices agree under the strict
 bound `⟨λ + ρ, β^∨⟩ < p`. Layer 7 uses Bott's theorem instead. It treats every split group and all
 admissible weights.
 
-Not targets: Schur functors and the identification of `∇(μ)` with them; the cohomology of `𝓛(λ)` for
-weights that are not admissible; a description of the direct image in §5.4 by the representation
-theory of a group that is not split; Kostant's theorem and the Lie algebra cohomology of `U`;
-the generation of derived categories; the linkage principle; derived flag schemes of complexes, for which see
-Jiang; the theorems of Jantzen and McNinch that representations of small dimension in characteristic `p` are
-semisimple, which include Frobenius twists; representations of the finite groups `G(k)`,
-and compatible systems of Galois representations. ArithmeticGaloisRepresentations §7.14 defines the big
-subgroups of `GL_n(k)`. Snowden and Wiles, Proposition 5.1, show that the image of `G(k)` is big in an
-absolutely irreducible representation of `G` of small dimension and norm. Their proof uses the statement
-of §7.2, but the criterion is not a target here.
+Not targets: Schur functors and the identification of `∇(μ)` with them; the cohomology of `𝓛(λ)` for weights
+with `D⁻(λ)` not invertible, apart from the cases stated in §§4.5 and 7.1; a description of the direct image
+in §5.4 by the representation theory of a group that is not split; Kostant's theorem and the Lie algebra
+cohomology of `U`; the generation of derived categories; the linkage principle; derived flag schemes of
+complexes, for which see Jiang; the theorems of Jantzen and McNinch that representations of small dimension
+in characteristic `p` are semisimple, which include Frobenius twists; representations of the finite groups
+`G(k)`, and compatible systems of Galois representations. ArithmeticGaloisRepresentations §7.14 defines the
+big subgroups of `GL_n(k)`. Snowden and Wiles, Proposition 5.1, show that the image of `G(k)` is big in an
+absolutely irreducible representation of `G` of small dimension and norm. Their proof uses the statement of
+§7.2, but the criterion is not a target here.
 
 ## Exact supplier contracts
 
@@ -1533,7 +1581,13 @@ coefficients.
   `TauCeti.Cocharacter.leviDefiningHopfIdeal`.
 - The cobar resolution, `TauCeti.Comodule.quasiIso_toCobarResolution`.
 - `RootPairing.latticeDotAction` with `RootPairing.latticeDotAction_ofIdx_eq_self_iff`.
-- `Nat.forall_not_dvd_choose_iff`.
+- `Nat.forall_not_dvd_choose_iff`, and `TauCeti.binaryFormDual` with `TauCeti.binaryFormDualEquiv`.
+- On a projective bundle: `symmetricPowerIsoPushforwardTwistingSheaf` and
+  `isZero_higherDirectImage_projection_of_rank_le`, in the namespace
+  `TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle`.
+- Associated modules for an affine torsor over an affine base:
+  `TauCeti.ComoduleAlgebra.baseChangeContractedProductEquiv` and
+  `TauCeti.ComoduleAlgebra.exact_contractedProductMap`.
 
 ### From AutomorphicBundles
 
@@ -1558,8 +1612,9 @@ field.
 ### From ReductiveGroups
 
 §1.1, induction and reciprocity; §6.2, complete reducibility; §§7.2–7.3, root data, and parabolic subgroups
-with their Levi decompositions over a field; §9B, pinned groups over `ℤ`; §9D.3, the existence and
-isomorphism theorems; §9D.4, reductive groups over a base, the centre and the derived group; §9D.8, twisted
+with their Levi decompositions over a field; §9D.3, the existence and
+isomorphism theorems; §9D.4, reductive groups over a base, the centre and the derived group; §9D.5, maximal
+tori, Borel subgroups and splitting on an étale cover; §9D.8, twisted
 forms; §10B, the modules `∇(λ)` and `Δ(λ)`, their
 socles, heads and characters.
 
@@ -1573,7 +1628,7 @@ socles, heads and characters.
 
 ### From SchemeAndStackFoundations
 
-§§0.11 and 1.1, descent; §§1.15–1.16, torsors and contracted products; §2.6, quasi-coherent cohomology and
+§§0.11, 1.1 and 1.1a, descent; §§1.15–1.16, torsors and contracted products; §2.6, quasi-coherent cohomology and
 its vanishing above the fibre dimension; §2.20, Serre duality.
 
 ### From LefschetzPencilsAndVanishingCycles
@@ -1587,21 +1642,26 @@ comparison only.
 
 ## References
 
-- T. Alexandre, [*Positivity, plethysm and hyperbolicity of Siegel varieties*](https://arxiv.org/abs/2206.05804v4),
-  arXiv:2206.05804v4, Proposition 5.10, pp. 26–27.
+- T. Alexandre, [*Positivity, plethysm and hyperbolicity of Siegel
+  varieties*](https://arxiv.org/abs/2206.05804v4), arXiv:2206.05804v4, Proposition 5.10, pp. 26–27.
 - H. H. Andersen, *The first cohomology group of a line bundle on G/B*, Invent. Math. **51** (1979),
-  287–296, §§1 and 3. Cited as (1979a).
+  287–296, §§1–3. Cited as (1979a).
 - H. H. Andersen, [*Cohomology of line bundles on G/B*](http://www.numdam.org/item?id=ASENS_1979_4_12_1_85_0),
   Ann. Sci. École Norm. Sup. (4) **12** (1979), 85–100, §2. Cited as (1979b).
 - H. H. Andersen, *The Frobenius morphism on the cohomology of homogeneous vector bundles on G/B*, Ann. of
   Math. **112** (1980), 113–121.
-- H. H. Andersen, [*Filtrations of cohomology modules for Chevalley groups*](http://www.numdam.org/item?id=ASENS_1983_4_16_4_495_0),
-  Ann. Sci. École Norm. Sup. (4) **16** (1983), 495–528, §§1 and 3.
+- H. H. Andersen, *The strong linkage principle*, J. Reine Angew. Math. **315** (1980), 53–59.
+- H. H. Andersen, [*Filtrations of cohomology modules for Chevalley
+  groups*](http://www.numdam.org/item?id=ASENS_1983_4_16_4_495_0), Ann. Sci. École Norm. Sup. (4) **16**
+  (1983), 495–528, §§1–4. Cited as (1983).
 - H. H. Andersen, [*Representation theory via cohomology of line bundles*](https://arxiv.org/abs/2201.01052v1),
-  arXiv:2201.01052v1, §§2–4. A survey, used here for the history.
+  arXiv:2201.01052v1, §§2–5. A survey, used here for the history and for the proof of the strong linkage
+  principle.
 - R. Bott, *Homogeneous vector bundles*, Ann. of Math. **66** (1957), 203–248.
 - B. Conrad, *Reductive group schemes*, in: Autour des schémas en groupes I, Panoramas et Synthèses
-  **42–43**, Soc. Math. France, 2014, Theorem 2.3.6, §4.1, §5.2 and Proposition 5.4.5.
+  **42–43**, Soc. Math. France, 2014, §4.1, §5.2 and Proposition 5.4.5.
+- M. Demazure and A. Grothendieck (eds.), *Schémas en groupes (SGA 3)*, Lecture Notes in Math. **151–153**,
+  Springer, 1970.
 - M. Demazure, *Une démonstration algébrique d'un théorème de Bott*, Invent. Math. **5** (1968), 349–356.
 - M. Demazure, *A very simple proof of Bott's theorem*, Invent. Math. **33** (1976), 271–272.
 - W. Haboush, *A short proof of the Kempf vanishing theorem*, Invent. Math. **56** (1980), 109–112.
@@ -1613,16 +1673,19 @@ comparison only.
 - M. M. Kapranov, *On the derived categories of coherent sheaves on some homogeneous spaces*, Invent.
   Math. **92** (1988), 479–508.
 - G. Kempf, *Linear systems on homogeneous spaces*, Ann. of Math. **103** (1976), 557–591.
-- A. Kuznetsov and A. Polishchuk, [*Exceptional collections on isotropic Grassmannians*](https://arxiv.org/abs/1110.5607v2),
-  arXiv:1110.5607v2, Theorem 2.15.
+- A. Kuznetsov and A. Polishchuk, [*Exceptional collections on isotropic
+  Grassmannians*](https://arxiv.org/abs/1110.5607v2), arXiv:1110.5607v2, Theorem 2.15.
 - J. Lurie, *A proof of the Borel–Weil–Bott theorem*, note, Theorems 3 and 5.
-- P. Polo and J. Tilouine,
-  [*Bernstein–Gelfand–Gelfand complexes and cohomology of nilpotent groups over `ℤ_(p)` for representations with `p`-small weights*](https://arxiv.org/abs/math/0012093v1),
-  Astérisque **280** (2002), 97–135, §1.9.
-- J.-P. Serre, [*Représentations linéaires et espaces homogènes kählériens des groupes de Lie compacts*](http://www.numdam.org/item?id=SB_1951-1954__2__447_0),
-  Séminaire Bourbaki, exposé 100, May 1954, pp. 447–454.
+- P. Polo and J. Tilouine, [*Bernstein–Gelfand–Gelfand complexes and cohomology of nilpotent groups over
+  `ℤ_(p)` for representations with `p`-small weights*](https://arxiv.org/abs/math/0012093v1), Astérisque
+  **280** (2002), 97–135, §1.9.
+- J.-P. Serre, [*Représentations linéaires et espaces homogènes kählériens des groupes de Lie
+  compacts*](http://www.numdam.org/item?id=SB_1951-1954__2__447_0), Séminaire Bourbaki, exposé 100, May
+  1954, pp. 447–454.
 - A. Snowden and A. Wiles, [*Bigness in compatible systems*](https://arxiv.org/abs/0908.1991v3),
   arXiv:0908.1991v3, §§3.1–3.3, Propositions 3.5 and 5.1.
-- The Stacks Project, [Tag 01XX](https://stacks.math.columbia.edu/tag/01XX), Lemma 30.8.4.
+- The Stacks Project, Tags [00RW](https://stacks.math.columbia.edu/tag/00RW) (Lemma 10.131.13),
+  [01XX](https://stacks.math.columbia.edu/tag/01XX) (Lemma 30.8.4) and
+  [02KH](https://stacks.math.columbia.edu/tag/02KH) (Lemma 30.5.2).
 - J. Weyman, *Cohomology of Vector Bundles and Syzygies*, Cambridge University Press, 2003, §§4.1–4.3
   and Chapter 5.
