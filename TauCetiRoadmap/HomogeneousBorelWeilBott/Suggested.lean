@@ -17,10 +17,13 @@ public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ProjectionF
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Quasicoherent
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Separated
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
+public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.LineBundle.Power
 public import TauCeti.AlgebraicGeometry.NormalCone.Pullback
 public import TauCeti.AlgebraicGeometry.ProjectiveBundle.Projection
+public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.InternalHom.Basic
+public import TauCeti.AlgebraicGeometry.VectorBundle.SymmetricPower.Basic
 public import TauCeti.CategoryTheory.Abelian.RightDerived
 public import TauCeti.Data.Nat.Choose.Digits
 public import TauCeti.LinearAlgebra.RootSystem.Component.Basic
@@ -43,7 +46,7 @@ layer nor the roadmap. Proofs of the longer targets are left as `sorry`. Short o
   `ρ` and the binary copairing. The sheaf of differentials of `p` appears as the conormal sheaf of
   its diagonal, because `AlgebraicGeometry.Scheme.relativeDifferentials` has an affine base.
 * Layer 1: `ℙ¹`-fibrations and fibre degree, direct images by degree, duality, the map `θ` with its
-  criterion, and the reflection.
+  criterion, the reflection, and the top direct images on a projective bundle.
 * Layer 2: `R^i ind` against the cohomology of the quotient, and base change.
 * Layer 3: the projection `G/B⁻ ⟶ G/P_α` is a `ℙ¹`-fibration.
 * Layer 4: the numbers `D` and `D⁻`, the shift, Bott's theorem, minimal weights and sharpness.
@@ -66,7 +69,8 @@ Not prototyped here:
 * The connecting maps and the transpose of the pairing (§0.3), the sign of the exchange of factors
   (§0.5), and the statement about `H^i(X, F)` in §0.6.
 * The normalization of the trace (§1.2), duality in any rank (§1.3), the comparison of `θ` with
-  `Γ^d W ⟶ Sym^d W` (§1.4), and equivariance (§1.5).
+  `Γ^d W ⟶ Sym^d W` (§1.4), equivariance (§1.5), and the Koszul complex, naturality and the
+  comparison with the trace (§1.6).
 * §§2.1–2.4, the complex of §2.6, and §§2.5–2.6 for a torsor or with coefficients in a sheaf
   `𝓔(V)`. They need the functor from representations to modules on the base of a torsor, which is
   AutomorphicBundles §0.4.
@@ -958,6 +962,60 @@ theorem HasFibreDegree.higherDirectImage_comp_reflection {d : ℕ} (h : HasFibre
   sorry
 
 end P1Fibration
+
+section ProjectiveBundle
+
+open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
+open TauCeti.AlgebraicGeometry.ProjectiveBundles TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
+open TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle
+
+variable {Y : Scheme.{u}}
+
+/-- Multiplication `𝒪(m) ⊗ 𝒪(n) ≅ 𝒪(k)` for `m + n = k` on a projective bundle (§1.6). -/
+noncomputable def twistingSheafMulIso (W : Y.Modules) [W.IsQuasicoherent] {m n k : ℤ}
+    (h : m + n = k) :
+    (twistingSheaf Y W m).obj ⊗ (twistingSheaf Y W n).obj ≅ (twistingSheaf Y W k).obj :=
+  (InvertibleSheaf.tensorProductObjIso _ _).symm ≪≫
+    eqToIso (InvertibleSheaf.tensorProduct_obj _ _) ≪≫
+    CommMon.relativeProjTwistingSheafTensorProductIso _ m n (fun U hU ↦
+      Proj.iSup_basicOpen_eq_top_of_adjoin_eq_top _ (CommMon.isGeneratedInDegreeOne_iff.mp
+        (isGeneratedInDegreeOne_gradedSymmetricAlgebra ⟨W, inferInstance⟩) U hU)) ≪≫
+    eqToIso (by rw [h]; rfl)
+
+/-- The canonical map `Sym^d W ⟶ π_* 𝒪(d)` (§1.6). -/
+noncomputable def symmetricPowerToPushforward (W : FiniteLocallyFreeSheaf Y) (d : ℕ) :
+    ((FiniteLocallyFreeSheaf.symmetricPower Y d).obj W).obj ⟶
+      (Scheme.Modules.pushforward (projection Y W.obj)).obj (twistingSheaf Y W.obj d).obj :=
+  eqToHom (FiniteLocallyFreeSheaf.symmetricPower_obj_obj d W) ≫
+    (eqToIso (gradedSymmetricAlgebra_obj_obj_X ⟨W.obj, inferInstance⟩ d).symm).hom ≫
+      ((gradedSymmetricAlgebra Y).obj ⟨W.obj, inferInstance⟩).obj.relativeProjToTwistingSheaf rfl
+
+/-- The multiplication `Sym^d W ⊗ R^q π_* 𝒪(m) ⟶ R^q π_* 𝒪(k)` for `d + m = k` (§1.6). -/
+noncomputable def symmetricPowerPairing (W : FiniteLocallyFreeSheaf Y) (d : ℕ) {m k : ℤ}
+    (h : d + m = k) (q : ℕ) :
+    ((FiniteLocallyFreeSheaf.symmetricPower Y d).obj W).obj ⊗
+        ((projection Y W.obj).higherDirectImage q).obj (twistingSheaf Y W.obj m).obj ⟶
+      ((projection Y W.obj).higherDirectImage q).obj (twistingSheaf Y W.obj k).obj :=
+  higherDirectImagePairing (projection Y W.obj) _ (symmetricPowerToPushforward W d)
+    (twistingSheafMulIso W.obj h).hom q
+
+/-- *Duality on a projective bundle* (§1.6). For `W` of rank `r + 1` and `d ≥ 0`, multiplication
+identifies `R^r π_* 𝒪(-(r + 1) - d)` with `Hom(Sym^d W, R^r π_* 𝒪(-(r + 1)))`. -/
+theorem isIso_curry_symmetricPowerPairing {r : ℕ} (W : FiniteLocallyFreeSheaf.FixedRank Y (r + 1))
+    (d : ℕ) : IsIso (MonoidalClosed.curry (symmetricPowerPairing W.obj d
+      (by ring : (d : ℤ) + (-(r + 1) - d) = -(r + 1)) r)) := by
+  sorry
+
+/-- *The top twist* (§1.6): `R^r π_* 𝒪(-(r + 1)) ≅ (det W)^∨` for `W` of rank `r + 1`. The roadmap
+constructs it from the Koszul complex and proves that it is natural. This form records neither. -/
+theorem nonempty_higherDirectImage_top_iso {r : ℕ}
+    (W : FiniteLocallyFreeSheaf.FixedRank Y (r + 1)) :
+    Nonempty (((projection Y W.obj.obj).higherDirectImage r).obj
+        (twistingSheaf Y W.obj.obj (-(r + 1))).obj ≅
+      (((determinant Y (r + 1)).obj W).dual).obj) := by
+  sorry
+
+end ProjectiveBundle
 
 /-!
 ## Layer 2: induction from a subgroup

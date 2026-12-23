@@ -759,6 +759,59 @@ action, and then §0.7.
   degree `1`, so there is no equivariant rank-two model.
 - The unshifted statement fails: `H⁰(𝒪) = k` and `H¹(𝒪) = 0`, while `H¹(ω) = k`.
 
+### 1.6 The maps in the projective bundle formula
+
+Let `W` be a bundle of rank `r ≥ 2` on a scheme `Y` and `π : ℙ(W) → Y`. SchemeKTheoryOperations §5.3 computes
+the modules `R^qπ_*𝒪(n)`. In degree zero the isomorphism `Sym^d W ≅ π_*𝒪(d)` of Tau Ceti is given by
+multiplication of sections. This section gives the isomorphisms in degree `r − 1` by explicit maps, and
+proves that they are natural. Prove:
+
+- *The top twist.* In the exact Koszul complex of SchemeKTheoryOperations §5.3,
+
+      0 → π^*(det W) ⊗ 𝒪(−r) → π^*(Λ^{r−1}W) ⊗ 𝒪(1 − r) → ⋯ → π^*W ⊗ 𝒪(−1) → 𝒪 → 0
+
+  only the first and the last term have direct images. So the connecting maps give an isomorphism
+  `𝒪_Y ≅ R^{r−1}π_*(π^*(det W) ⊗ 𝒪(−r))`, and with the projection formula
+  `κ_W : R^{r−1}π_*𝒪(−r) ≅ (det W)^∨`.
+- *Duality.* For `d ≥ 0` the multiplication `Sym^d W ⊗ R^{r−1}π_*𝒪(−r − d) → R^{r−1}π_*𝒪(−r)` is a perfect
+  pairing. With `κ_W` it gives
+
+      R^{r−1}π_*𝒪(−r − d) ≅ (Sym^d W)^∨ ⊗ (det W)^∨.
+
+- *Multiplication.* For `0 ≤ a ≤ d` and a section `f` of `Sym^a W`, multiplication by `f` from
+  `R^{r−1}π_*𝒪(−r − d)` to `R^{r−1}π_*𝒪(−r − d + a)` is the transpose of multiplication by `f` from
+  `Sym^{d−a} W` to `Sym^d W`.
+- *Naturality.* These isomorphisms commute with isomorphisms of `W` and with every base change `Y′ → Y`. So
+  they respect every linearization of `W`. For a line bundle `N` on `Y`, the identification
+  `ℙ(W ⊗ N) = ℙ(W)` carries `𝒪(1)` to `𝒪(1) ⊗ π^*N`, and the isomorphisms for `W ⊗ N` are those for `W`
+  tensored with the powers of `N`.
+- *Rank two.* For `r = 2` the kernel of `π^*W → 𝒪(1)` gives `ω_π ≅ π^*(det W) ⊗ 𝒪(−2)`, and `κ_W` is the trace of
+  §1.2, up to a universal sign to be determined and recorded.
+
+*Route.* The terms `𝒪(−i)` with `0 < i < r` have no direct images, so the Koszul complex breaks into short
+exact sequences whose connecting maps are isomorphisms. That the pairing is perfect is local on `Y`, where
+`W` is free and Tau Ceti has the statement for the cohomology of projective space. The statement on
+multiplication is associativity of the product. Every map is defined without a choice of basis, which gives
+naturality for isomorphisms, and the cup product and the connecting maps commute with base change. In rank
+two the ratio of the two trace maps is a unit on `Y`, natural in `W`. For the universal case
+`Y = Spec ℤ`, `W = ℤ²` it is `1` or `−1`.
+
+*Source:* Stacks Project, Lemma 30.8.4 (Tag 01XX), for the formula and the pairing.
+
+*Needs:* §§0.1, 0.3 and 1.2; SchemeKTheoryOperations §5.3; Tau Ceti
+`TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle.symmetricPowerIsoPushforwardTwistingSheaf`,
+`Module.Basis.bijective_cohomologyMul_flip`,
+`TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso`.
+
+**Checks.**
+
+- `d = 0`: the duality is `κ_W`.
+- `r = 2` and `W` with basis `x, y`: `H¹(𝒪(−2))` has the generator `x^{-1}y^{-1}`. Exchanging `x` and `y`
+  changes the sign of the Čech class, as it does for `(x ∧ y)^∨`. A version of `κ_W` with values in `𝒪_Y`
+  would not be natural.
+- `r = 2` and `d = 1`: `H¹(𝒪(−3)) ≅ W^∨ ⊗ (det W)^∨`. It has rank two, and the scalar `t` acts on it by `t^{-3}`.
+- `r = 1` is excluded: `ℙ(W) = Y`, and the groups in degree `r − 1` are those of degree zero.
+
 ## Layer 2: Associated modules and their direct images
 
 Throughout, `G` is a flat affine group scheme over a ring `R`, `S` an `R`-scheme and `𝒫 → S` a
@@ -1522,7 +1575,7 @@ AutomorphicBundles §0.4. The quotients `G/Q`, the minimal parabolics, the isomo
 ampleness of `𝓛(λ)`, the Demazure operators, and the vanishing theorems in characteristic `p` are
 SchubertGeometry's. Induction in degree zero, `∇(λ)`, `Δ(λ)`, parabolic subgroups over a field and complete
 reducibility in characteristic zero are ReductiveGroups'. The formula for a projective bundle of any rank is
-SchemeKTheoryOperations §5.3. SchubertGeometry §5.6 transports its vanishing theorems to Schubert bundles of
+SchemeKTheoryOperations §5.3, and §1.6 gives its isomorphisms by explicit natural maps. SchubertGeometry §5.6 transports its vanishing theorems to Schubert bundles of
 torsors. For the full flag bundle and dominant `λ`, §4.5 also identifies the direct image. The theorem on
 the complex flag manifold, with its analytic side, the residue pairing, the weights of the torus on the
 fibres and the reflection as a map of `G`-equivariant sheaves over `ℂ`, stays a target of LieGroups
@@ -1532,11 +1585,11 @@ torsor.
 
 Three roadmaps have cases of Layer 7. That `Δ(λ)` and `∇(λ)` are simple for `λ` in the closed lowest alcove
 is the case `q = 1` of QuantumGroupsAtRootsOfUnity §7.3, and with its §7.2 it gives the splitting of
-extensions there, both by linkage. For `GL_n` over the integers `𝒪` of a `p`-adic field and
-`⟨λ + ρ, β^∨⟩ ≤ p`, PotentialAutomorphyInfrastructure §§0.4 and 0.6 ask that `∇_𝒪(λ) ⊗ k` is simple, that
-extensions between two such reductions split, and that `∇_𝒪(λ)^* ≅ ∇_𝒪(−w₀λ)`. These are the case `G = GL_n`
-of §§7.1–7.3, which prove these statements for every split `G`. That §0.4 also asks that `∇_𝒪(λ)` is free of
-finite rank and commutes with base change, which is part of §4.5. IntegralWeylModulesOfGeneralLinearGroups bounds
+extensions there, both by linkage. For `GL_n` over the integers `𝒪` of a `p`-adic
+field and `⟨λ + ρ, β^∨⟩ ≤ p`, PotentialAutomorphyInfrastructure §§0.4 and 0.6 use three facts: `∇_𝒪(λ) ⊗ k` is
+simple, extensions between two such reductions split, and `∇_𝒪(λ)^* ≅ ∇_𝒪(−w₀λ)`. They are the case
+`G = GL_n` of §§7.1–7.2, which own them for every split `G`. Freeness and base change of `∇_𝒪(λ)` are §4.5.
+IntegralWeylModulesOfGeneralLinearGroups bounds
 the exponent of `∇_𝒪(λ)/Δ_𝒪(λ)` for `GL_N` and every `λ`, so that the two lattices agree under the strict
 bound `⟨λ + ρ, β^∨⟩ < p`. Layer 7 uses Bott's theorem instead. It treats every split group and all
 admissible weights.
@@ -1544,13 +1597,14 @@ admissible weights.
 Not targets: Schur functors and the identification of `∇(μ)` with them; the cohomology of `𝓛(λ)` for weights
 with `D⁻(λ)` not invertible, apart from the cases stated in §§4.5 and 7.1; a description of the direct image
 in §5.4 by the representation theory of a group that is not split; Kostant's theorem and the Lie algebra
-cohomology of `U`; the generation of derived categories; the linkage principle; derived flag schemes of
+cohomology of `U`; the generation of derived categories; the linkage principle; the values of the scalars in §4.4 between the
+isomorphisms given by two reduced words (Demazure (1968), no. 11); derived flag schemes of
 complexes, for which see Jiang; the theorems of Jantzen and McNinch that representations of small dimension
 in characteristic `p` are semisimple, which include Frobenius twists; representations of the finite groups
 `G(k)`, and compatible systems of Galois representations. ArithmeticGaloisRepresentations §7.14 defines the
 big subgroups of `GL_n(k)`. Snowden and Wiles, Proposition 5.1, show that the image of `G(k)` is big in an
 absolutely irreducible representation of `G` of small dimension and norm. Their proof uses the statement of
-§7.2, but the criterion is not a target here.
+§7.2. The criterion itself is a gap: §7.2 supplies one step of its proof, and it is not a target here.
 
 ## Exact supplier contracts
 
@@ -1620,7 +1674,8 @@ socles, heads and characters.
 
 ### From SchemeKTheoryOperations
 
-§5.3, direct images of the twisting sheaves on a projective bundle and their base change.
+§5.3, direct images of the twisting sheaves on a projective bundle and their base change, and the Koszul
+complex of `π^*W ⊗ 𝒪(−1) → 𝒪`.
 
 ### From StableReduction
 
