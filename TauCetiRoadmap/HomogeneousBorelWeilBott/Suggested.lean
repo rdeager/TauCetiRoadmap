@@ -10,13 +10,16 @@ public import TauCeti.Algebra.Coalgebra.Comodule.EnoughInjectives
 public import TauCeti.Algebra.Coalgebra.Comodule.Induced.Adjunction
 public import TauCeti.Algebra.Coalgebra.Comodule.ScalarExtension
 public import TauCeti.Algebra.Coalgebra.Comodule.TensorProduct
+public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.LongExactSequence
 public import TauCeti.Algebra.Homology.ModuleCat.FlatCycles
 public import TauCeti.Algebra.Homology.ModuleCat.FlatQuotient
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.FlatBaseChange
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ProjectionFormula
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Quasicoherent
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Separated
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Power
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.LineBundle.Power
 public import TauCeti.AlgebraicGeometry.NormalCone.Pullback
@@ -42,11 +45,13 @@ statements here suggest Lean forms for particular milestones. Discharging them f
 layer nor the roadmap. Proofs of the longer targets are left as `sorry`. Short ones are given.
 
 * Layer 0: direct images on a flat cover and along a composite, pairings, the diagonal of a relative
-  curve, complexes of flat modules, `R^i ind` for comodules over flat coalgebras, weights shifted by
-  `ρ` and the binary copairing. The sheaf of differentials of `p` appears as the conormal sheaf of
-  its diagonal, because `AlgebraicGeometry.Scheme.relativeDifferentials` has an affine base.
-* Layer 1: `ℙ¹`-fibrations and fibre degree, direct images by degree, duality, the map `θ` with its
-  criterion, the reflection, and the top direct images on a projective bundle.
+  curve, the connecting map of a section, complexes of flat modules, `R^i ind` for comodules over
+  flat coalgebras, weights shifted by `ρ` and the binary copairing. The sheaf of differentials of
+  `p` appears as the conormal sheaf of its diagonal, because
+  `AlgebraicGeometry.Scheme.relativeDifferentials` has an affine base.
+* Layer 1: `ℙ¹`-fibrations and fibre degree, direct images by degree, duality, the map of a kernel
+  on `X ×_Y X` with its criterion and the map `θ` as a special case, the reflection, and the top
+  direct images on a projective bundle.
 * Layer 2: `R^i ind` against the cohomology of the quotient, and base change.
 * Layer 3: the projection `G/B⁻ ⟶ G/P_α` is a `ℙ¹`-fibration.
 * Layer 4: the numbers `D` and `D⁻`, the shift, Bott's theorem, minimal weights and sharpness.
@@ -67,10 +72,11 @@ Not prototyped here:
 * Linearized modules (§0.7), the quotient `𝒫/H` of a torsor (§0.8), and parabolic subgroups over `ℤ`
   (§0.10).
 * The connecting maps and the transpose of the pairing (§0.3), the sign of the exchange of factors
-  (§0.5), and the statement about `H^i(X, F)` in §0.6.
-* The normalization of the trace (§1.2), duality in any rank (§1.3), the comparison of `θ` with
-  `Γ^d W ⟶ Sym^d W` (§1.4), equivariance (§1.5), and the Koszul complex, naturality and the
-  comparison with the trace (§1.6).
+  and the base change of the connecting map of a section (§0.5), and the statement about
+  `H^i(X, F)` in §0.6.
+* The normalization of the trace (§1.2), duality in any rank (§1.3), the naturality and base change
+  of `θ` and its comparison with `Γ^d W ⟶ Sym^d W` (§1.4), equivariance (§1.5), and the Koszul
+  complex, naturality and the comparison with the trace (§1.6).
 * §§2.1–2.4, the complex of §2.6, and §§2.5–2.6 for a torsor or with coefficients in a sheaf
   `𝓔(V)`. They need the functor from representations to modules on the base of a torsor, which is
   AutomorphicBundles §0.4.
@@ -292,6 +298,59 @@ theorem exists_residue_sequence (s : Y ⟶ X) (hs : s ≫ p = 𝟙 Y) :
   sorry
 
 end Diagonal
+
+section SectionConnecting
+
+open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
+
+variable {P Z : Scheme.{u}} {f : P ⟶ Z} (s : Z ⟶ P) [IsClosedImmersion s]
+
+/-- For the ideal `J` of a closed immersion `s`, the composite `E ⊗ J ⟶ E ⟶ s_* s^* E` is zero
+(§0.5). -/
+theorem whiskerLeft_sheafιUnit_ker_comp_unit (E : P.Modules) :
+    (E ◁ s.ker.sheafιUnit ≫ (ρ_ E).hom) ≫
+      (Scheme.Modules.pullbackPushforwardAdjunction s).unit.app E = 0 := by
+  sorry
+
+/-- The sequence `0 ⟶ E ⊗ J ⟶ E ⟶ s_* s^* E ⟶ 0` of a closed immersion `s` with ideal `J` is exact
+for every vector bundle `E` (§0.5). -/
+theorem shortExact_restriction (E : P.Modules) [E.IsLocallyFree] [E.IsFiniteType] :
+    (ShortComplex.mk _ _ (whiskerLeft_sheafιUnit_ker_comp_unit s E)).ShortExact := by
+  sorry
+
+variable {s} (hs : s ≫ f = 𝟙 Z)
+
+/-- *The connecting map of a section* (§0.5). Let `s` be a section of any morphism `f` that is a
+closed immersion with ideal `J`. The direct image of `0 ⟶ E ⊗ J ⟶ E ⟶ s_* s^* E ⟶ 0` along `f`
+gives `s^* E ⟶ R¹f_* (E ⊗ J)`. -/
+noncomputable def sectionConnecting (E : P.Modules) [E.IsLocallyFree] [E.IsFiniteType] :
+    (Scheme.Modules.pullback s).obj E ⟶ (f.higherDirectImage 1).obj (E ⊗ s.ker.sheaf) :=
+  (Scheme.Modules.pushforwardComp s f ≪≫ Scheme.Modules.pushforwardCongr hs ≪≫
+      Scheme.Modules.pushforwardId Z).inv.app ((Scheme.Modules.pullback s).obj E) ≫
+    f.higherDirectImageZeroIso.inv.app _ ≫
+      (Scheme.Modules.pushforward f).rightDerivedδ (shortExact_restriction s E) 0 1
+
+/-- The connecting map of a section is an isomorphism if `f_* E` and `R¹f_* E` vanish (§0.5). -/
+theorem isIso_sectionConnecting (E : P.Modules) [E.IsLocallyFree] [E.IsFiniteType]
+    (h₀ : Limits.IsZero ((f.higherDirectImage 0).obj E))
+    (h₁ : Limits.IsZero ((f.higherDirectImage 1).obj E)) : IsIso (sectionConnecting hs E) := by
+  have h := shortExact_restriction s E
+  have : Mono ((Scheme.Modules.pushforward f).rightDerivedδ h 0 1) :=
+    ((Scheme.Modules.pushforward f).rightDerived_exact₃ h 0 1 rfl).mono_g (h₀.eq_of_src _ _)
+  have : Epi ((Scheme.Modules.pushforward f).rightDerivedδ h 0 1) :=
+    ((Scheme.Modules.pushforward f).rightDerived_exact₁ h 0 1 rfl).epi_f (h₁.eq_of_tgt _ _)
+  have : IsIso ((Scheme.Modules.pushforward f).rightDerivedδ h 0 1) := isIso_of_mono_of_epi _
+  rw [sectionConnecting]
+  infer_instance
+
+/-- The connecting map of a section is natural in the vector bundle (§0.5). -/
+theorem sectionConnecting_naturality {E F : P.Modules} [E.IsLocallyFree] [E.IsFiniteType]
+    [F.IsLocallyFree] [F.IsFiniteType] (a : E ⟶ F) :
+    (Scheme.Modules.pullback s).map a ≫ sectionConnecting hs F =
+      sectionConnecting hs E ≫ (f.higherDirectImage 1).map (a ▷ s.ker.sheaf) := by
+  sorry
+
+end SectionConnecting
 
 /-! ### Complexes of flat modules (§0.6) -/
 
@@ -707,6 +766,63 @@ end Copairing
 
 /-! ## Layer 1: `ℙ¹`-fibrations -/
 
+section ZeroIdeal
+
+open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
+
+variable {X : Scheme.{u}}
+
+/-- A map of modules `u : A ⟶ B` has *zero ideal* `I` if it is an isomorphism `A ≅ B ⊗ I` followed
+by the inclusion `B ⊗ I ⟶ B` (§1.4). -/
+def HasZeroIdeal {A B : X.Modules} (u : A ⟶ B) (I : X.IdealSheafData) : Prop :=
+  ∃ e : A ≅ B ⊗ I.sheaf, e.hom ≫ B ◁ I.sheafιUnit ≫ (ρ_ B).hom = u
+
+variable (M : X.Modules) {I J : X.IdealSheafData}
+
+variable (J) in
+/-- The module `M(nD) = M ⊗ (J ^ n)^∨`, for the ideal `J` of an effective Cartier divisor `D`
+(§1.4). -/
+noncomputable def twistPoles (n : ℕ) : X.Modules := M ⊗ (ihom (J ^ n).sheaf).obj (𝟙_ X.Modules)
+
+/-- For the ideal `I` of an effective Cartier divisor, `𝒪_X ≅ I^∨ ⊗ I`. -/
+noncomputable def dualTensorIso (hI : I.IsEffectiveCartier) :
+    𝟙_ X.Modules ≅ (ihom I.sheaf).obj (𝟙_ X.Modules) ⊗ I.sheaf :=
+  (show I.sheaf ⊗ (ihom I.sheaf).obj (𝟙_ X.Modules) ≅ 𝟙_ X.Modules from
+    InvertibleSheaf.evaluationDualIsoSheaf ⟨I.sheaf, hI.isInvertible_sheaf⟩).symm ≪≫ β_ _ _
+
+variable (hJ : J.IsEffectiveCartier)
+
+include hJ in
+/-- `M(nD)` is locally free if `M` is. -/
+theorem isLocallyFree_twistPoles [M.IsLocallyFree] (n : ℕ) : (twistPoles M J n).IsLocallyFree := by
+  have : SheafOfModules.isInvertible X (J ^ n).sheaf :=
+    (TauCeti.isEffectiveCartier_pow hJ n).isInvertible_sheaf
+  have : ((ihom (J ^ n).sheaf).obj (𝟙_ X.Modules)).IsLocallyFree :=
+    Scheme.Modules.isLocallyFree_of_isInvertible _
+  exact TauCeti.SheafOfModules.isLocallyFree_tensorObj (R := X.sheaf) (M := M)
+
+include hJ in
+/-- `M(nD)` is of finite type if `M` is. -/
+theorem isFiniteType_twistPoles [M.IsFiniteType] (n : ℕ) : (twistPoles M J n).IsFiniteType := by
+  have : SheafOfModules.isInvertible X (J ^ n).sheaf :=
+    (TauCeti.isEffectiveCartier_pow hJ n).isInvertible_sheaf
+  have : ((ihom (J ^ n).sheaf).obj (𝟙_ X.Modules)).IsFiniteType :=
+    InvertibleSheaf.isFiniteType_obj ⟨_, inferInstance⟩
+  exact Scheme.Modules.isFiniteType_tensorObj M _
+
+/-- The map `M ⟶ M((d + 1)D) ⊗ J` given by the `d`-th power of the canonical section of `𝒪(D)`
+(§1.4). -/
+noncomputable def polesKernel (d : ℕ) : M ⟶ twistPoles M J (d + 1) ⊗ J.sheaf :=
+  (ρ_ M).inv ≫ M ◁ (dualTensorIso (TauCeti.isEffectiveCartier_pow hJ (d + 1))).hom ≫
+    (α_ M _ (J ^ (d + 1)).sheaf).inv ≫
+      twistPoles M J (d + 1) ◁ (J ^ (d + 1)).sheafHomOfLE (J.pow_le_self d.succ_ne_zero)
+
+/-- The map `M ⟶ M((d + 1)D) ⊗ J` has zero ideal `J ^ d` (§1.4). -/
+theorem hasZeroIdeal_polesKernel (d : ℕ) : HasZeroIdeal (polesKernel M hJ d) (J ^ d) := by
+  sorry
+
+end ZeroIdeal
+
 section P1Fibration
 
 open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
@@ -893,52 +1009,109 @@ theorem HasFibreDegree.isIso_curry_higherDirectImagePairing {d : ℕ} (hL : HasF
     IsIso (MonoidalClosed.curry (higherDirectImagePairing p E e.hom μ.hom 1)) := by
   sorry
 
-/-- The contraction `F^∨ ⟶ E` with a global section `c` of `E ⊗ F` (§1.4). -/
-noncomputable def contractionHom {E F : Y.Modules} (c : 𝟙_ Y.Modules ⟶ E ⊗ F) :
-    (ihom F).obj (𝟙_ Y.Modules) ⟶ E :=
-  (λ_ _).inv ≫ c ▷ _ ≫ (α_ _ _ _).hom ≫ E ◁ (ihom.ev F).app (𝟙_ Y.Modules) ≫ (ρ_ _).hom
+section Kernel
 
-variable (p) in
-/-- A section `c` of `p_* L ⊗ p_* K` is *diagonal of order `d`* if the section of `L ⊠ K` that it
-defines on `X ×_Y X` is a generator of `(L ⊠ K)(-dδ)`, for the diagonal `δ` (§1.4). Over a base this
-determines `c` up to a unit. The section `c_L` of the roadmap has this property. -/
-def IsDiagonalSection (L K : X.Modules) (d : ℕ) (c : 𝟙_ Y.Modules ⟶
-    (Scheme.Modules.pushforward p).obj L ⊗ (Scheme.Modules.pushforward p).obj K) : Prop :=
-  ∃ t : (Scheme.Modules.pullback (Limits.pullback.fst p p ≫ p)).obj (𝟙_ Y.Modules) ≅
-      ((Scheme.Modules.pullback (Limits.pullback.fst p p)).obj L ⊗
-        (Scheme.Modules.pullback (Limits.pullback.snd p p)).obj K) ⊗
-          ((Limits.pullback.diagonal p).ker ^ d).sheaf,
-    ((Scheme.Modules.pullbackPushforwardAdjunction _).homEquiv _ _).symm
-        (c ≫ pushforwardTensorHom Limits.pullback.condition L K) =
-      t.hom ≫ _ ◁ ((Limits.pullback.diagonal p).ker ^ d).sheafιUnit ≫ (ρ_ _).hom
+variable (p) [IsSeparated p] {N : X.Modules} (B : (Limits.pullback p p).Modules) [B.IsLocallyFree]
+  [B.IsFiniteType]
 
-/-- The diagonal section exists for `K = L^∨ ⊗ ω^{-d}` (§1.4). -/
-theorem HasFibreDegree.exists_isDiagonalSection {K : X.Modules} {d : ℕ} (hL : HasFibreDegree p L d)
-    (e : (L ⊗ K) ⊗ TauCeti.tensorPow (canonicalModule p) d ≅ 𝟙_ X.Modules) :
-    ∃ c, IsDiagonalSection p L K d c := by
+/-- *The map of a kernel on `X ×_Y X`* (§1.4). Let `J` be the ideal of the diagonal `δ` and `B` a
+vector bundle for which the connecting map `δ^* B ⟶ R¹pr₂_* (B ⊗ J)` of §0.5 is an isomorphism. A
+map `u : pr₁^* N ⟶ B ⊗ J` gives
+`p^* R¹p_* N ⟶ R¹pr₂_* pr₁^* N ⟶ R¹pr₂_* (B ⊗ J) ≅ δ^* B`, and this is the adjoint map
+`R¹p_* N ⟶ p_* δ^* B`. -/
+noncomputable def diagonalTransform
+    (hB : IsIso (sectionConnecting (Limits.pullback.diagonal_snd p) B))
+    (u : (Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N ⟶
+      B ⊗ (Limits.pullback.diagonal p).ker.sheaf) :
+    (p.higherDirectImage 1).obj N ⟶ (Scheme.Modules.pushforward p).obj
+      ((Scheme.Modules.pullback (Limits.pullback.diagonal p)).obj B) :=
+  (Scheme.Modules.pullbackPushforwardAdjunction p).homEquiv _ _
+    ((higherDirectImageBaseChange (Limits.pullback.condition (f := p) (g := p)) 1).app N ≫
+      ((Limits.pullback.snd p p).higherDirectImage 1).map u ≫
+        inv (sectionConnecting (Limits.pullback.diagonal_snd p) B))
+
+variable {p B} {d : ℕ} (hN : HasFibreDegree p N (-d - 2))
+  {u : (Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N ⟶
+    B ⊗ (Limits.pullback.diagonal p).ker.sheaf}
+  (hu : HasZeroIdeal u ((Limits.pullback.diagonal p).ker ^ d))
+
+include hN hu
+
+/-- If `N` has fibre degree `-d - 2` and `u : pr₁^* N ⟶ B ⊗ J` has zero ideal `J ^ d`, then `B` has
+no direct images along `pr₂`, and `δ^* B ⟶ R¹pr₂_* (B ⊗ J)` is an isomorphism (§1.4). -/
+theorem HasFibreDegree.isIso_sectionConnecting :
+    IsIso (sectionConnecting (Limits.pullback.diagonal_snd p) B) := by
   sorry
 
+/-- *The criterion* (§1.4). If `N` has fibre degree `-d - 2` and `u : pr₁^* N ⟶ B ⊗ J` has zero
+ideal `J ^ d`, then `R¹p_* N ⟶ p_* δ^* B` is an isomorphism if and only if every `binom(d, i)` is
+invertible on `Y`. -/
+theorem HasFibreDegree.isIso_diagonalTransform_iff :
+    IsIso (diagonalTransform p B (hN.isIso_sectionConnecting hu) u) ↔
+      ∀ i ≤ d, IsUnit (d.choose i : Γ(Y, ⊤)) := by
+  sorry
+
+end Kernel
+
+section Theta
+
+variable [IsSeparated p] [SmoothOfRelativeDimension 1 p]
+
 variable (p) in
-/-- The map `θ : R¹p_* N ⟶ p_* L` of a section `c` of `p_* L ⊗ p_* K`, a pairing `K ⊗ N ⟶ A` and a
-map `R¹p_* A ⟶ 𝒪_Y` (§1.4). For `θ_L` take `K = L^∨ ⊗ ω^{-d}`, `N = L ⊗ ω^{d+1}` and `A = ω`, with
-`c` the diagonal section and the trace. The bundle `F` is `p_* K`. -/
-noncomputable def theta {K N A : X.Modules} (c : 𝟙_ Y.Modules ⟶
-      (Scheme.Modules.pushforward p).obj L ⊗ (Scheme.Modules.pushforward p).obj K)
-    (F : FiniteLocallyFreeSheaf Y) (e : F.obj ≅ (Scheme.Modules.pushforward p).obj K)
-    (μ : K ⊗ N ⟶ A) (tr : (p.higherDirectImage 1).obj A ⟶ 𝟙_ Y.Modules) :
+omit [IsP1Fibration p] in
+/-- The ideal of the diagonal is the ideal of an effective Cartier divisor (§0.5). A `ℙ¹`-fibration
+satisfies the hypotheses on `p` by §1.1. -/
+theorem isEffectiveCartier_ker_diagonal : (Limits.pullback.diagonal p).ker.IsEffectiveCartier :=
+  (isRelativeEffectiveCartier_ker_diagonal p).isEffectiveCartier
+
+variable (p) in
+/-- The bundle `B = pr₁^* N((d + 1)δ)` on `X ×_Y X` (§1.4). -/
+noncomputable abbrev diagonalPoles (N : X.Modules) (d : ℕ) : (Limits.pullback p p).Modules :=
+  twistPoles ((Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N)
+    (Limits.pullback.diagonal p).ker (d + 1)
+
+/-- For `N = L ⊗ ω^{d+1}`, the restriction of `pr₁^* N((d + 1)δ)` to the diagonal is `L` (§1.4). The
+roadmap fixes this isomorphism by the isomorphism `𝒪(-δ)|_δ ≅ ω` of §0.5. -/
+theorem nonempty_pullback_diagonal_diagonalPoles_iso {N : X.Modules} [N.IsLocallyFree]
+    [N.IsFiniteType] (d : ℕ) (e : N ≅ L ⊗ TauCeti.tensorPow (canonicalModule p) (d + 1)) :
+    Nonempty ((Scheme.Modules.pullback (Limits.pullback.diagonal p)).obj (diagonalPoles p N d) ≅
+      L) := by
+  sorry
+
+variable {N : X.Modules} [N.IsLocallyFree] [N.IsFiniteType] {d : ℕ}
+  (hN : HasFibreDegree p N (-d - 2))
+  (e : (Scheme.Modules.pullback (Limits.pullback.diagonal p)).obj (diagonalPoles p N d) ≅ L)
+
+/-- *The map `θ_L : R¹p_* (L ⊗ ω^{d+1}) ⟶ p_* L`* (§1.4), for `N = L ⊗ ω^{d+1}`. It is the map of
+the kernel `pr₁^* N ⟶ pr₁^* N(dδ)` given by the `d`-th power of the canonical section of `𝒪(δ)`.
+-/
+noncomputable def theta :
     (p.higherDirectImage 1).obj N ⟶ (Scheme.Modules.pushforward p).obj L :=
-  MonoidalClosed.curry (higherDirectImagePairing p F e.hom μ 1 ≫ tr) ≫
-    contractionHom (c ≫ _ ◁ e.inv)
+  have := isLocallyFree_twistPoles
+    ((Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N) (isEffectiveCartier_ker_diagonal p)
+    (d + 1)
+  have := isFiniteType_twistPoles
+    ((Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N) (isEffectiveCartier_ker_diagonal p)
+    (d + 1)
+  diagonalTransform p (diagonalPoles p N d)
+      (hN.isIso_sectionConnecting
+        (hasZeroIdeal_polesKernel _ (isEffectiveCartier_ker_diagonal p) d))
+      (polesKernel _ (isEffectiveCartier_ker_diagonal p) d) ≫
+    (Scheme.Modules.pushforward p).map e.hom
 
 /-- `θ_L` is an isomorphism if and only if every `binom(d, i)` is invertible on `Y` (§1.4). -/
-theorem isIso_theta_iff {K N A : X.Modules} {d : ℕ} (hL : HasFibreDegree p L d)
-    (hK : HasFibreDegree p K d) (hA : HasFibreDegree p A (-2)) {c : 𝟙_ Y.Modules ⟶
-      (Scheme.Modules.pushforward p).obj L ⊗ (Scheme.Modules.pushforward p).obj K}
-    (hc : IsDiagonalSection p L K d c) (F : FiniteLocallyFreeSheaf Y)
-    (e : F.obj ≅ (Scheme.Modules.pushforward p).obj K) (μ : K ⊗ N ≅ A)
-    (tr : (p.higherDirectImage 1).obj A ≅ 𝟙_ Y.Modules) :
-    IsIso (theta p c F e μ.hom tr.hom) ↔ ∀ i ≤ d, IsUnit (d.choose i : Γ(Y, ⊤)) := by
-  sorry
+theorem isIso_theta_iff : IsIso (theta hN e) ↔ ∀ i ≤ d, IsUnit (d.choose i : Γ(Y, ⊤)) := by
+  have := isLocallyFree_twistPoles
+    ((Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N) (isEffectiveCartier_ker_diagonal p)
+    (d + 1)
+  have := isFiniteType_twistPoles
+    ((Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N) (isEffectiveCartier_ker_diagonal p)
+    (d + 1)
+  rw [theta, isIso_comp_right_iff]
+  exact hN.isIso_diagonalTransform_iff
+    (hasZeroIdeal_polesKernel _ (isEffectiveCartier_ker_diagonal p) d)
+
+end Theta
 
 variable {S : Scheme.{u}} (g : Y ⟶ S)
 

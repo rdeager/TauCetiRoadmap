@@ -282,6 +282,10 @@ and `s : T → C` a section with ideal sheaf `𝒪(−s)`. Prove:
       ((L ⊠ K)(−nδ))|_δ ≅ L ⊗ K ⊗ Ω_p^{⊗n}.
 
 - Exchange of the two factors of `X ×_Y X` acts on `𝒪(−δ)|_δ` by `−1`.
+- *The connecting map of a section.* Here `f : P → Z` is any morphism, with a section `s` that is a closed
+  immersion with ideal `J`. For a vector bundle `E` on `P`, the sequence `0 → E ⊗ J → E → s_*s^*E → 0`
+  gives a map `s^*E → R¹f_*(E ⊗ J)`, natural in `E`. It is an isomorphism if `f_*E = R¹f_*E = 0`. Since
+  `s_*s^*E` is flat over `Z`, the sequence and the map are compatible with every base change on `Z`.
 
 *Sign.* The comparison of `Ω_p` with the conormal sheaf of the diagonal in the Stacks Project,
 Lemma 10.131.13 (Tag 00RW), sends `da` to `1 ⊗ a − a ⊗ 1`. It differs from the one above by `−1`.
@@ -290,7 +294,9 @@ Lemma 10.131.13 (Tag 00RW), sends `da` to `1 ⊗ a − a ⊗ 1`. It differs from
 `AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier`,
 `AlgebraicGeometry.Scheme.Hom.isRelativeEffectiveCartier_ker_of_smoothOfRelativeDimension`,
 `AlgebraicGeometry.Scheme.IdealSheafData.dualSheafSection`,
-`AlgebraicGeometry.Scheme.Hom.conormal`.
+`AlgebraicGeometry.Scheme.Hom.conormal`,
+`AlgebraicGeometry.Scheme.IdealSheafData.shortExact_tensor_toPushforwardSubscheme`,
+`CategoryTheory.Functor.rightDerivedδ`.
 
 **Checks.**
 
@@ -688,59 +694,52 @@ For `r = 2` it gives a second proof.
 
 ### 1.4 The map `θ_L`
 
-Let `L` have fibre degree `d ≥ 0` and put `K = L^∨ ⊗ ω^{-d}`, also of fibre degree `d`. Prove:
+On `X ×_Y X` let `J = 𝒪(−δ)` be the ideal of the diagonal. Let `N` be a line bundle on `X` of fibre degree
+`−d − 2`, where `d ≥ 0`, and `B` a vector bundle on `X ×_Y X`. Let `u : pr₁^*N → B ⊗ J` have *zero ideal*
+`J^d`: it is an isomorphism `pr₁^*N ≅ B ⊗ J^{d+1}` followed by the inclusion. Prove:
 
-- The line bundle `(L ⊠ K)(−dδ)` on `X ×_Y X` has fibre degree `0` for both projections, and by §0.5
-  its restriction to `δ` is `L ⊗ K ⊗ ω^{d} = 𝒪_X`. Hence it is canonically trivial.
-- So the `d`-th power of the canonical section of `𝒪(δ)` is a section of `L ⊠ K`. By §0.4 it is a
-  section `c_L` of `p_*L ⊗ p_*K`.
-- With §1.3 for `K`, `c_L` defines a natural map
+- `B` has fibre degree `−1` for `pr₂`, so §0.5 gives an isomorphism `δ^*B ≅ R¹pr_{2*}(B ⊗ J)`. With it `u`
+  defines `p^*R¹p_*N ≅ R¹pr_{2*}pr₁^*N → R¹pr_{2*}(B ⊗ J) ≅ δ^*B`. The adjoint map `R¹p_*N → p_*δ^*B` is
+  natural in `(p, N, B, u)` and compatible with every base change on `Y`.
+- The adjoint map is an isomorphism if and only if every `binom(d, i)`, `0 ≤ i ≤ d`, is invertible on `Y`.
+  By §0.12 it is enough that `d!` is invertible.
+- Let `L` have fibre degree `d`. Take `N = L ⊗ ω^{d+1}`, `B = pr₁^*N((d + 1)δ)` and for `u` the `d`-th power
+  of the canonical section of `𝒪(δ)`. Then `δ^*B ≅ L` by §0.5, and the adjoint map is a natural map
 
-      θ_L : R¹p_*(L ⊗ ω^{d+1}) ≅ (p_*K)^∨ → p_*L.
+      θ_L : R¹p_*(L ⊗ ω^{d+1}) → p_*L.
 
-- On `ℙ(W)` with `L = 𝒪(d)`, `c_L` is the binary copairing `c_d` of §0.12, tensored with a line bundle
-  and up to sign.
-- `θ_L` is an isomorphism if and only if every `binom(d, i)`, `0 ≤ i ≤ d`, is invertible on `Y`. By
-  §0.12 it is enough that `d!` is invertible, and over a field of characteristic `p` the condition is
-  `d + 1 = c p^k` with `1 ≤ c < p` and `k ≥ 0`.
-- For `X = ℙ(W)`, `θ_L` is up to sign the canonical map `Γ^d W → Sym^d W` of §0.12 from divided powers
-  to symmetric powers, tensored with a line bundle.
+  As `J` is invertible, every `u` is isomorphic to this one for `L = δ^*B`. So the criterion applies to a map
+  as soon as its zero ideal is known.
+- For `L = 𝒪(d)` on `X = ℙ(W)`, multiplication by the binary copairing `c_d` of §0.12 is such a `u`. With
+  §1.3, `θ_L` is up to sign the canonical map `Γ^d W → Sym^d W` of §0.12.
 
-The norm `Sym^d W → Γ^d W` gives a map the other way, whose composites with `θ_L` are `±d!`. It is an
-isomorphism only if `d!` is invertible, and then it is, up to normalization, Demazure's isomorphism.
-`θ_L` is defined over every base and is an isomorphism under a weaker condition. Some hypothesis is
-necessary: see the last Check.
+The norm `Sym^d W → Γ^d W` goes the other way, and its composites with this map are `±d!`. It is an
+isomorphism only if `d!` is invertible, and then it is Demazure's isomorphism up to normalization. In rank
+`r > 2` only the duality of §1.3 remains, with values in `(p_*L)^∨`, since `W^∨ ≅ W ⊗ (det W)^{-1}` is special
+to rank two.
 
-*Route.* The first two items are §§0.4 and 0.5. By §1.1 for `pr₂`, the bundle `(L ⊠ K)(−dδ)` is the pullback of
-its restriction to `δ`, so it has a trivialization that restricts to `L ⊗ K ⊗ ω^{d} = 𝒪_X`. There is only
-one. Two of them differ by a function on `X ×_Y X` that is `1` on `δ`, and by §1.1 every such function is
-pulled back along `pr₂`. The uniqueness does not refer to a projection, so `pr₁` gives the same
-trivialization.
+*Route.* `B ≅ pr₁^*N ⊗ J^{−d−1}` is a line bundle, and `δ` has degree one on the fibres of `pr₂`. By §§0.5
+and 1.1 the sequence for `B` and the direct images commute with base change. So the criterion can be tested
+on a flat cover, for `X = ℙ¹_R`. There `u` is a unit times `(x ⊗ y − y ⊗ x)^d : 𝒪(−d − 2, 0) → 𝒪(−2, d)`, and in
+monomial bases the map is a permutation matrix with each `1` replaced by a unit times a `binom(d, i)`.
 
-For the binary copairing let `K₁` be the kernel of
-`pr₁^*W → pr₁^*𝒪(1)` on `ℙ(W) ×_Y ℙ(W)`. The diagonal is the zero scheme of the composite
-`K₁ → W → pr₂^*𝒪(1)`. Since `K₁ ≅ det W ⊗ pr₁^*𝒪(−1)`, this composite is a section of
-`𝒪(1, 1) ⊗ (det W)^{-1}`, and it is `x ⊗ y − y ⊗ x` up to sign. Its `d`-th power gives `c_d`. Both `c_L` and this
-power generate `(L ⊠ K)(−dδ)`, so they differ by a unit of `Y`, natural in `W` and compatible with base
-change. For `W` free it is the image of its value for `ℤ²` over `ℤ`, which is `1` or `−1`. The criterion is
-§0.12.
+For `c_d` let `K₁` be the kernel of `pr₁^*W → pr₁^*𝒪(1)`. The diagonal is the zero scheme of
+`K₁ → W → pr₂^*𝒪(1)`. Since `K₁ ≅ det W ⊗ pr₁^*𝒪(−1)`, this is a section of `𝒪(1, 1) ⊗ (det W)^{-1}`, equal to
+`x ⊗ y − y ⊗ x` up to sign. Its `d`-th power is a `u` with `B ⊗ J = ω ⊠ L`. The trace and §0.5 give two
+isomorphisms `R¹pr_{2*}(ω ⊠ L) ≅ L`. They differ by a unit of `Y`, natural in `W` and compatible with base
+change, so by its value for `ℤ²` over `ℤ`, which is `1` or `−1`.
 
 *Source:* For the map and the condition: Demazure (1968), nos. 1–2 with Remarks 1–2, over a base on which
 `1, …, d` are invertible; Weyman, (4.2.1)–(4.2.2), for `ℙ(W)` in characteristic zero; Andersen and Kulkarni,
 Lemma 3.6(c), over `ℤ`, where a map with the coefficients `binom(d, i)` generates the group of equivariant
 homomorphisms; Andersen (1983), §3, for the two maps and their composite over `ℤ`; Andersen (1979a),
 Corollary 2.2(i) and (iv), for the condition over an algebraically closed field of characteristic `p`. For
-the diagonal: Kleiman, Lemma 2.10, by which a line bundle trivialized along a section of `f` has no
-automorphisms if `f_*𝒪 = 𝒪` holds universally; Dhillon and Roy-Chowdhury, Lemma 7.7, for the diagonal of a
-Grassmannian over any ring as the zero scheme of a section; Bernardara, §5.2, for the diagonal of a
-Severi–Brauer scheme over a locally noetherian base. The section `c_L` and the comparison of `θ_L` with
-`c_d` are added here.
+the diagonal of a Grassmannian as the zero scheme of a section: Dhillon and Roy-Chowdhury, Lemma 7.7. The
+construction from the diagonal and the comparison with `c_d` are added here.
 
-*Needs:* §§0.4, 0.5, 0.12 and 1.1–1.3; Tau Ceti
-`AlgebraicGeometry.Scheme.IdealSheafData.dualSheafSection`,
-`TauCeti.AlgebraicGeometry.RigidifiedLineBundle.autSubgroup_eq_bot_of_comp_eq_id` and
-`TauCeti.AlgebraicGeometry.RigidifiedLineBundle.rigidifiedIso_eq_of_autSubgroup_eq_bot`, for the uniqueness of the
-trivialization.
+*Needs:* §§0.1, 0.5, 0.12 and 1.1–1.3; Tau Ceti
+`AlgebraicGeometry.Scheme.IdealSheafData.dualSheafSection` and
+`Module.Basis.cohomologyTopBasis_repr_cohomologyMul`.
 
 **Checks.**
 
@@ -748,6 +747,7 @@ trivialization.
 - `d = 1`: `θ_L` is an isomorphism over every base.
 - `d = 2` in characteristic `2`: the entries are `1, −2, 1` and `θ_L` has rank `2`.
 - `d = 3` in characteristic `2`: the entries `1, −3, 3, −1` are units, although `3! = 0`.
+- Replacing `J|_δ ≅ ω` by its negative multiplies `θ_L` by `(−1)^{d+1}`. No other sign is chosen.
 - *No isomorphism exists in general.* Let `Y` be a smooth projective curve of genus at least `2` over an
   algebraically closed field of characteristic `2`, with nonzero Frobenius on `H¹(Y, 𝒪)`. Then some
   `ξ ∈ H¹(Y, 𝒪)` is linearly independent of its Frobenius image.
@@ -1732,8 +1732,9 @@ coefficients.
   morphisms `AlgebraicGeometry.Scheme.Hom.isZero_higherDirectImage_succ_of_isAffineHom`.
 - Right derived functors: acyclic objects, `CategoryTheory.Functor.rightDerivedObjIsoOfAcyclicResolution`,
   `CategoryTheory.Functor.rightDerivedCompObjIsoOfRightAcyclic`,
-  `CategoryTheory.Functor.rightDerivedPrecompIsoOfAdapted` and
-  `CategoryTheory.Adjunction.rightDerivedTensorIdentity`.
+  `CategoryTheory.Functor.rightDerivedPrecompIsoOfAdapted`,
+  `CategoryTheory.Adjunction.rightDerivedTensorIdentity`, and the connecting maps
+  `CategoryTheory.Functor.rightDerivedδ`.
 - Base change for complexes: `HomologicalComplex.homologyBaseChange_bijective_of_flat_quotient`.
 - Comodules: `TauCeti.ComoduleCat` with `inducedFunctor` and `inducedAdjunction`, enough injectives for flat
   coalgebras, `retractCofreeOfInjective`, and base change, transitivity and the tensor identity for induction.
@@ -1741,9 +1742,8 @@ coefficients.
 - Torsors: `CategoryTheory.GrothendieckTopology.IsTorsor` for a group object, and the quotient by a subgroup
   in `CommHopfAlgCat`.
 - Effective Cartier divisors: `AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier` with
-  `dualSheafSection` and conormal sheaves, and the divisor of a section of a smooth curve.
-- Line bundles trivialized along a section:
-  `TauCeti.AlgebraicGeometry.RigidifiedLineBundle.autSubgroup_eq_bot_of_comp_eq_id`.
+  `dualSheafSection` and conormal sheaves, the divisor of a section of a smooth curve, and the sequence
+  `AlgebraicGeometry.Scheme.IdealSheafData.shortExact_tensor_toPushforwardSubscheme`.
 - `TauCeti.SchemeAction.LinearizedModules`.
 - `TauCeti.AlgebraicGeometry.projectiveLine.cohomologyOneDifferentialsLinearEquiv`.
 - Subgroups attached to a cocharacter: `TauCeti.Cocharacter.parabolicDefiningHopfIdeal`,
@@ -1753,6 +1753,7 @@ coefficients.
 - `Nat.forall_not_dvd_choose_iff`, and `TauCeti.binaryFormDual` with `TauCeti.binaryFormDualEquiv`.
 - Divided powers as symmetric tensors: `DividedPowerAlgebra.symmetricTensorEquiv`.
 - Cohomology of projective space over a ring: `Module.Basis.bijective_cohomologyMul_flip`,
+  `Module.Basis.cohomologyTopBasis_repr_cohomologyMul`,
   `TauCeti.SymmetricAlgebra.cohomologyMul_mul` and `Module.Basis.cohomologyTopTrace`.
 - On a projective bundle: `symmetricPowerIsoPushforwardTwistingSheaf` and
   `isZero_higherDirectImage_projection_of_rank_le`, in the namespace
@@ -1841,10 +1842,6 @@ comparison only.
   groups*](https://arxiv.org/abs/math/0612768v1), Adv. Math. **217** (2008), 419–447,
   [doi:10.1016/j.aim.2007.07.002](https://doi.org/10.1016/j.aim.2007.07.002), Proposition 2.1 and §§3.4–3.6. The
   numbering is that of arXiv:math/0612768v1.
-- M. Bernardara, [*A semiorthogonal decomposition for Brauer–Severi
-  schemes*](https://arxiv.org/abs/math/0511497v1), Math. Nachr. **282** (2009), 1406–1413,
-  [doi:10.1002/mana.200610826](https://doi.org/10.1002/mana.200610826), Lemma 2.4 and §5.2. The numbering is
-  that of arXiv:math/0511497v1.
 - R. Bott, *Homogeneous vector bundles*, Ann. of Math. **66** (1957), 203–248.
 - B. Conrad, *Reductive group schemes*, in: Autour des schémas en groupes I, Panoramas et Synthèses
   **42–43**, Soc. Math. France, 2014, §4.1, §5.2 and Proposition 5.4.5.
@@ -1870,9 +1867,6 @@ comparison only.
 - M. M. Kapranov, *On the derived categories of coherent sheaves on some homogeneous spaces*, Invent.
   Math. **92** (1988), 479–508.
 - G. Kempf, *Linear systems on homogeneous spaces*, Ann. of Math. **103** (1976), 557–591.
-- S. L. Kleiman, [*The Picard scheme*](https://arxiv.org/abs/math/0504020v1), arXiv:math/0504020v1, Lemma 2.10.
-  See also *Fundamental Algebraic Geometry: Grothendieck's FGA Explained*, Math. Surveys Monogr. **123**, Amer.
-  Math. Soc., 2005.
 - A. Kuznetsov and A. Polishchuk, [*Exceptional collections on isotropic
   Grassmannians*](https://arxiv.org/abs/1110.5607v2), arXiv:1110.5607v2, Theorem 2.15.
 - K.-W. Lan and J. Suh, [*Vanishing theorems for torsion automorphic sheaves on compact PEL-type Shimura
