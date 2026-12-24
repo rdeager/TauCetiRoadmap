@@ -62,9 +62,10 @@ layer nor the roadmap. Proofs of the longer targets are left as `sorry`. Short o
   theorem over a local ring.
 
 The statements about a split reductive group concern `𝒫 = G` over a connected affine base. The
-group, its torus and its Borel subgroup come from `TauCeti.Pinning`. The root pairing is a variable,
-tied to the group by `IsNegativeBorel`. Cohomology appears as `R^i ind`, which is the cohomology of
-`G/B⁻` by §2.5. Weights are characters of the torus and are written additively.
+group, its torus and its Borel subgroup come from `TauCeti.Pinning`. The pinning is
+called `P`, so the parabolic subgroup `P` of the roadmap is called `Q` here. The root pairing is a
+variable, tied to the group by `IsNegativeBorel`. Cohomology appears as `R^i ind`, which is the
+cohomology of `G/B⁻` by §2.5. Weights are characters of the torus and are written additively.
 
 An isomorphism in the form `Nonempty (_ ≅ _)` does not record naturality. The roadmap asks for it.
 
@@ -1589,10 +1590,10 @@ variable {R : Type u} [CommRing R] {H : CommHopfAlgCat.{u} R}
 
 include hb
 
-/-- Let `Q` be a parabolic subgroup that contains `B⁻`, and let `x` be dominant for its Levi
-quotient. Then `R^q ind_Q^G (ind_{B⁻}^Q x) ≅ R^q ind_{B⁻}^G x` (§5.2 for `𝒫 = G`). A smooth subgroup
-that contains `B⁻` is parabolic. The simple roots of the Levi quotient are those whose root space
-lies in `Lie Q`. -/
+/-- Let `Q` be a parabolic subgroup that contains `B⁻`, called `P` in the roadmap, and let `x` be
+dominant for its Levi quotient. Then `R^q ind_Q^G (ind_{B⁻}^Q x) ≅ R^q ind_{B⁻}^G x` (§5.2 for
+`𝒫 = G`). A smooth subgroup that contains `B⁻` is parabolic. The simple roots of the Levi quotient
+are those whose root space lies in `Lie Q`. -/
 theorem nonempty_derivedInduction_parabolic_iso {Q : HopfIdeal R H} (hQ : Q ≤ P.borel)
     [Algebra.Smooth R (CommHopfAlgCat.quotient H Q)] {x : ULift.{u} (Fin r) →₀ ℤ}
     (hx : ∀ i ∈ b.support, P.torus.IsPositiveRoot Q (Φ.root i) → 0 ≤ Φ.coroot' i x)
@@ -1604,7 +1605,7 @@ theorem nonempty_derivedInduction_parabolic_iso {Q : HopfIdeal R H} (hQ : Q ≤ 
   sorry
 
 omit hb in
-/-- *Representations of higher rank* (§5.3 for `Q = B⁻`). Let `k` be a field and `V` a
+/-- *Representations of higher rank* (§5.3 for the Borel subgroup). Let `k` be a field and `V` a
 finite-dimensional representation of `B⁻`. If every weight `x` of `V` is singular and `D⁻(x)` is
 invertible in `k`, then `R^q ind V = 0` for all `q`. In characteristic zero the condition on `D⁻(x)`
 always holds. -/
