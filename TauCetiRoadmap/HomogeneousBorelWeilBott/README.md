@@ -348,8 +348,10 @@ from `Γ × X` to `X`. A `Γ`-linearized module is Tau Ceti's: a module `F` with
   linearized quasi-coherent module on `X`. Suppose that `Γ` is flat over `S₀`, or that the formation of
   `R^q p_*F` commutes with every base change. Then `R^q p_*F` has a unique linearization that the base
   change maps for `a` and `pr₂` carry to `R^q(1 × p)_*φ`. It is functorial in `F`. It is compatible with
-  the connecting maps, with the pairings of §0.3, with the projection formula, and with the isomorphisms
-  of §0.2 when all direct images in them are linearized.
+  the pairings of §0.3, with the projection formula, and with the isomorphisms of §0.2 when all direct
+  images in them are linearized. It is compatible with the connecting maps of a short exact sequence that
+  stays exact on `Γ × X`. This holds if `Γ` is flat over `S₀`, or if the last term of the sequence is flat
+  over `S₀` or over `Y`.
 - *Cohomology.* If `Γ = Spec H` is flat and affine over `S₀ = Spec R`, linearized quasi-coherent
   modules on `Spec R` are `H`-comodules. So `H^q(X, F)` is an `H`-comodule for `X` quasi-compact and
   quasi-separated over `R` and `F` linearized and quasi-coherent, and the maps above are maps of
