@@ -36,6 +36,7 @@ public import TauCeti.LinearAlgebra.RootSystem.Inversions.Length
 public import TauCeti.LinearAlgebra.RootSystem.Weyl.Vector
 public import TauCeti.NumberTheory.ModularForms.BinaryForms
 public import TauCeti.RingTheory.Flat.Extensions
+public import TauCeti.RingTheory.Idempotents.Connected.Spectrum
 
 /-!
 # The Borel–Weil–Bott theorem for flag bundles: suggested targets
@@ -49,7 +50,7 @@ layer nor the roadmap. Proofs of the longer targets are left as `sorry`. Short o
   flat coalgebras, weights shifted by `ρ` and the binary copairing. The sheaf of differentials of
   `p` appears as the conormal sheaf of its diagonal, because
   `AlgebraicGeometry.Scheme.relativeDifferentials` has an affine base.
-* Layer 1: `ℙ¹`-fibrations and fibre degree, direct images by degree, duality, the map of a kernel
+* Layer 1: `ℙ¹`-fibrations and fiber degree, direct images by degree, duality, the map of a kernel
   on `X ×_Y X` with its criterion and the map `θ` as a special case, the reflection, and the top
   direct images on a projective bundle.
 * Layer 2: `R^i ind` against the cohomology of the quotient, and base change.
@@ -81,7 +82,7 @@ Not prototyped here:
 * §§2.1–2.4, the complex of §2.6, and §§2.5–2.6 for a torsor or with coefficients in a sheaf
   `𝓔(V)`. They need the functor from representations to modules on the base of a torsor, which is
   AutomorphicBundles §0.4.
-* §3.1, and the line bundles `𝓛(λ)` with their fibre degrees in §3.2. They need the same functor,
+* §3.1, and the line bundles `𝓛(λ)` with their fiber degrees in §3.2. They need the same functor,
   and the scheme of parabolic subgroups from SchubertGeometry §1.0.
 * Bott's theorem for a torsor over a scheme (§§4.2–4.5 and 5.2), for the same reason, and the scalar
   between two reduced words (§4.4).
@@ -143,7 +144,8 @@ theorem isZero_higherDirectImage_iff_of_fpqc :
     exact ((h i).of_iso (asIso ((higherDirectImageBaseChange
       (IsPullback.of_hasPullback p (c i)).w q).app M))).eq_of_src _ _
 
-/-- Finite local freeness of a higher direct image can be checked on a flat cover (§0.1). -/
+/-- Finite local freeness of a higher direct image can be checked on a flat cover (§0.1). The
+roadmap also transfers the rank, which this form does not record. -/
 theorem isFiniteLocallyFree_higherDirectImage_iff_of_fpqc :
     Scheme.Modules.isFiniteLocallyFree Y ((p.higherDirectImage q).obj M) ↔
       ∀ i, Scheme.Modules.isFiniteLocallyFree (Y' i)
@@ -224,9 +226,11 @@ theorem higherDirectImagePairing_naturality (E : FiniteLocallyFreeSheaf Y) {L N 
       (FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso f E q).hom.app N ≫
         (f.higherDirectImage q).map (((FiniteLocallyFreeSheaf.pullback f).obj E).obj ◁ α) :=
     (FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso f E q).hom.naturality α
-  rw [higherDirectImagePairing, higherDirectImagePairing, Category.assoc, ← Functor.map_comp,
-    Category.assoc, h, ← Category.assoc (E.obj ◁ _), hn, Category.assoc, ← Functor.map_comp,
-    whisker_exchange_assoc]
+  -- Move `α` through the projection formula, and collect each side under one direct image.
+  rw [higherDirectImagePairing, higherDirectImagePairing, ← Category.assoc (E.obj ◁ _), hn]
+  simp only [Category.assoc, ← Functor.map_comp]
+  -- What is left is the square `h` and the exchange of the two whiskerings.
+  rw [h, whisker_exchange_assoc]
 
 end Pairing
 
@@ -388,6 +392,7 @@ theorem homologyBaseChange_bijective_of_flat_homology
   have := hH (i + 1) (by omega)
   have := flat_cokernel_iCycles_of_flat_homology K n (i + 1)
     (fun j hj ↦ hX j (by omega)) (fun j hj ↦ hH j (by omega))
+  -- `K_{i+1} / im d_i` is an extension of `K_{i+1} / Z_{i+1}` by `H^{i+1}`, and both are flat.
   have : Module.Flat R (K.X (i + 1) ⧸ LinearMap.range (K.d i (i + 1)).hom) := by
     let d := (K.d i (i + 1)).hom
     let e := (K.d (i + 1) (i + 1 + 1)).hom
@@ -743,15 +748,16 @@ end Copairing
 
 /-! ## Layer 1: `ℙ¹`-fibrations -/
 
-section ZeroIdeal
+section VanishingOrder
 
 open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
 
 variable {X : Scheme.{u}}
 
-/-- A map of modules `u : A ⟶ B` has *zero ideal* `I` if it is an isomorphism `A ≅ B ⊗ I` followed
-by the inclusion `B ⊗ I ⟶ B` (§1.4). -/
-def HasZeroIdeal {A B : X.Modules} (u : A ⟶ B) (I : X.IdealSheafData) : Prop :=
+/-- A map of modules `u : A ⟶ B` *vanishes exactly on* the ideal `I` if it is an isomorphism
+`A ≅ B ⊗ I` followed by the inclusion `B ⊗ I ⟶ B` (§1.4). For `I = J ^ d`, with `J` the ideal of the
+diagonal, `u` vanishes exactly to order `d` on the diagonal. -/
+def VanishesExactlyOn {A B : X.Modules} (u : A ⟶ B) (I : X.IdealSheafData) : Prop :=
   ∃ e : A ≅ B ⊗ I.sheaf, e.hom ≫ B ◁ I.sheafιUnit ≫ (ρ_ B).hom = u
 
 variable (M : X.Modules) {I J : X.IdealSheafData}
@@ -789,16 +795,17 @@ theorem isFiniteType_twistPoles [M.IsFiniteType] (n : ℕ) : (twistPoles M J n).
 
 /-- The map `M ⟶ M((d + 1)D) ⊗ J` given by the `d`-th power of the canonical section of `𝒪(D)`
 (§1.4). -/
-noncomputable def polesKernel (d : ℕ) : M ⟶ twistPoles M J (d + 1) ⊗ J.sheaf :=
+noncomputable def canonicalSectionPow (d : ℕ) : M ⟶ twistPoles M J (d + 1) ⊗ J.sheaf :=
   (ρ_ M).inv ≫ M ◁ (dualTensorIso (TauCeti.isEffectiveCartier_pow hJ (d + 1))).hom ≫
     (α_ M _ (J ^ (d + 1)).sheaf).inv ≫
       twistPoles M J (d + 1) ◁ (J ^ (d + 1)).sheafHomOfLE (J.pow_le_self d.succ_ne_zero)
 
-/-- The map `M ⟶ M((d + 1)D) ⊗ J` has zero ideal `J ^ d` (§1.4). -/
-theorem hasZeroIdeal_polesKernel (d : ℕ) : HasZeroIdeal (polesKernel M hJ d) (J ^ d) := by
+/-- The map `M ⟶ M((d + 1)D) ⊗ J` vanishes exactly on `J ^ d` (§1.4). -/
+theorem vanishesExactlyOn_canonicalSectionPow (d : ℕ) :
+    VanishesExactlyOn (canonicalSectionPow M hJ d) (J ^ d) := by
   sorry
 
-end ZeroIdeal
+end VanishingOrder
 
 section P1Fibration
 
@@ -829,8 +836,8 @@ structure P1Trivialization where
 class IsP1Fibration : Prop extends QuasiCompact p, QuasiSeparated p where
   nonempty_trivialization : Nonempty (P1Trivialization p)
 
-/-- `L` has fibre degree `d`: on some flat cover that trivializes `p` it becomes `𝒪(d)` (§1.1). -/
-def HasFibreDegree (L : X.Modules) (d : ℤ) : Prop :=
+/-- `L` has fiber degree `d`: on some flat cover that trivializes `p` it becomes `𝒪(d)` (§1.1). -/
+def HasFiberDegree (L : X.Modules) (d : ℤ) : Prop :=
   ∃ t : P1Trivialization p, ∀ i, Nonempty ((Scheme.Modules.pullback (t.total i)).obj L ≅
     (projectiveBundle.twistingSheaf (t.base i) (t.bundle i).obj.obj d).obj)
 
@@ -860,16 +867,16 @@ instance isP1Fibration_projection (W : FiniteLocallyFreeSheaf.FixedRank Y 2) :
     IsP1Fibration (projectiveBundle.projection Y W.obj.obj) where
   nonempty_trivialization := ⟨projectiveBundleTrivialization W⟩
 
-/-- On a projective bundle, `𝒪(d)` has fibre degree `d` (§1.1). -/
-theorem hasFibreDegree_twistingSheaf (W : FiniteLocallyFreeSheaf.FixedRank Y 2) (d : ℤ) :
-    HasFibreDegree (projectiveBundle.projection Y W.obj.obj)
+/-- On a projective bundle, `𝒪(d)` has fiber degree `d` (§1.1). -/
+theorem hasFiberDegree_twistingSheaf (W : FiniteLocallyFreeSheaf.FixedRank Y 2) (d : ℤ) :
+    HasFiberDegree (projectiveBundle.projection Y W.obj.obj)
       (projectiveBundle.twistingSheaf Y W.obj.obj d).obj d :=
   ⟨projectiveBundleTrivialization W, fun _ ↦ ⟨(Scheme.Modules.pullbackId _).app _⟩⟩
 
 variable {p} in
-/-- The fibre degree depends only on the isomorphism class of the module (§1.1). -/
-theorem HasFibreDegree.of_iso {L L' : X.Modules} {d : ℤ} (h : HasFibreDegree p L d) (e : L ≅ L') :
-    HasFibreDegree p L' d := by
+/-- The fiber degree depends only on the isomorphism class of the module (§1.1). -/
+theorem HasFiberDegree.of_iso {L L' : X.Modules} {d : ℤ} (h : HasFiberDegree p L d) (e : L ≅ L') :
+    HasFiberDegree p L' d := by
   obtain ⟨t, ht⟩ := h
   exact ⟨t, fun i ↦ (ht i).map fun f ↦ ((Scheme.Modules.pullback (t.total i)).mapIso e).symm ≪≫ f⟩
 
@@ -885,10 +892,10 @@ theorem IsP1Fibration.of_isPullback (h : IsPullback a p' p c) [IsP1Fibration p] 
     IsP1Fibration p' := by
   sorry
 
-/-- Fibre degrees are stable under base change (§1.1). -/
-theorem HasFibreDegree.of_isPullback (h : IsPullback a p' p c) {L : X.Modules} {d : ℤ}
-    (hL : HasFibreDegree p L d) :
-    HasFibreDegree p' ((Scheme.Modules.pullback a).obj L) d := by
+/-- Fiber degrees are stable under base change (§1.1). -/
+theorem HasFiberDegree.of_isPullback (h : IsPullback a p' p c) {L : X.Modules} {d : ℤ}
+    (hL : HasFiberDegree p L d) :
+    HasFiberDegree p' ((Scheme.Modules.pullback a).obj L) d := by
   sorry
 
 end BaseChange
@@ -899,20 +906,24 @@ variable [IsP1Fibration p]
 theorem isProper_of_isP1Fibration : IsProper p := by
   sorry
 
+instance : IsProper p := isProper_of_isP1Fibration p
+
 /-- A `ℙ¹`-fibration is smooth of relative dimension one (§1.1). -/
 theorem smoothOfRelativeDimension_of_isP1Fibration : SmoothOfRelativeDimension 1 p := by
   sorry
 
-/-- `ω` has fibre degree `-2` (§1.1). -/
-theorem hasFibreDegree_canonicalModule : HasFibreDegree p (canonicalModule p) (-2) := by
+instance : SmoothOfRelativeDimension 1 p := smoothOfRelativeDimension_of_isP1Fibration p
+
+/-- `ω` has fiber degree `-2` (§1.1). -/
+theorem hasFiberDegree_canonicalModule : HasFiberDegree p (canonicalModule p) (-2) := by
   sorry
 
 variable {p} {L : X.Modules}
 
-/-- *Fibre criterion* (§1.1). A line bundle has fibre degree `d` if and only if it is `𝒪(d)` on every
-projective line over a field that is a base change of `p`. -/
-theorem hasFibreDegree_iff_forall_field (hL : SheafOfModules.isInvertible X L) (d : ℤ) :
-    HasFibreDegree p L d ↔ ∀ (K : Type u) [Field K]
+/-- *Fiber criterion* (§1.1). A line bundle has fiber degree `d` if and only if it is `𝒪(d)` on
+every projective line over a field that is a base change of `p`. -/
+theorem hasFiberDegree_iff_forall_field (hL : SheafOfModules.isInvertible X L) (d : ℤ) :
+    HasFiberDegree p L d ↔ ∀ (K : Type u) [Field K]
       (W : FiniteLocallyFreeSheaf.FixedRank (Spec (.of K)) 2)
       (a : projectiveBundle (Spec (.of K)) W.obj.obj ⟶ X) (c : Spec (.of K) ⟶ Y),
       IsPullback a (projectiveBundle.projection (Spec (.of K)) W.obj.obj) p c →
@@ -920,49 +931,49 @@ theorem hasFibreDegree_iff_forall_field (hL : SheafOfModules.isInvertible X L) (
           (projectiveBundle.twistingSheaf (Spec (.of K)) W.obj.obj d).obj) := by
   sorry
 
-/-- The fibre degree is unique if `Y` is not empty (§1.1). -/
-theorem HasFibreDegree.unique [Nonempty Y] {d d' : ℤ} (h : HasFibreDegree p L d)
-    (h' : HasFibreDegree p L d') : d = d' := by
+/-- The fiber degree is unique if `Y` is not empty (§1.1). -/
+theorem HasFiberDegree.unique [Nonempty Y] {d d' : ℤ} (h : HasFiberDegree p L d)
+    (h' : HasFiberDegree p L d') : d = d' := by
   sorry
 
-/-- Fibre degrees add under tensor products (§1.1). The two covers may be different. -/
-theorem HasFibreDegree.tensor {K : X.Modules} {d d' : ℤ} (h : HasFibreDegree p L d)
-    (h' : HasFibreDegree p K d') : HasFibreDegree p (L ⊗ K) (d + d') := by
+/-- Fiber degrees add under tensor products (§1.1). The two covers may be different. -/
+theorem HasFiberDegree.tensor {K : X.Modules} {d d' : ℤ} (h : HasFiberDegree p L d)
+    (h' : HasFiberDegree p K d') : HasFiberDegree p (L ⊗ K) (d + d') := by
   sorry
 
-/-- Fibre degrees change sign under duals (§1.1). -/
-theorem HasFibreDegree.of_tensor_iso_unit {K : X.Modules} {d : ℤ} (h : HasFibreDegree p L d)
-    (e : L ⊗ K ≅ 𝟙_ X.Modules) : HasFibreDegree p K (-d) := by
+/-- Fiber degrees change sign under duals (§1.1). -/
+theorem HasFiberDegree.of_tensor_iso_unit {K : X.Modules} {d : ℤ} (h : HasFiberDegree p L d)
+    (e : L ⊗ K ≅ 𝟙_ X.Modules) : HasFiberDegree p K (-d) := by
   sorry
 
-/-- A line bundle of fibre degree `0` is pulled back from its direct image, which is a line bundle
+/-- A line bundle of fiber degree `0` is pulled back from its direct image, which is a line bundle
 (§1.1). -/
-theorem HasFibreDegree.isIso_counit (h : HasFibreDegree p L 0) :
+theorem HasFiberDegree.isIso_counit (h : HasFiberDegree p L 0) :
     SheafOfModules.isInvertible Y ((Scheme.Modules.pushforward p).obj L) ∧
       IsIso ((Scheme.Modules.pullbackPushforwardAdjunction p).counit.app L) := by
   sorry
 
-/-- Direct images in fibre degree `d ≥ 0` (§1.1). -/
-theorem HasFibreDegree.higherDirectImage_of_nonneg {d : ℕ} (h : HasFibreDegree p L d) :
+/-- Direct images in fiber degree `d ≥ 0` (§1.1). -/
+theorem HasFiberDegree.higherDirectImage_of_nonneg {d : ℕ} (h : HasFiberDegree p L d) :
     (∃ E : FiniteLocallyFreeSheaf.FixedRank Y (d + 1),
       Nonempty ((Scheme.Modules.pushforward p).obj L ≅ E.obj.obj)) ∧
     ∀ q, Limits.IsZero ((p.higherDirectImage (q + 1)).obj L) := by
   sorry
 
-/-- All direct images vanish in fibre degree `-1` (§1.1). -/
-theorem HasFibreDegree.isZero_higherDirectImage (h : HasFibreDegree p L (-1)) (q : ℕ) :
+/-- All direct images vanish in fiber degree `-1` (§1.1). -/
+theorem HasFiberDegree.isZero_higherDirectImage (h : HasFiberDegree p L (-1)) (q : ℕ) :
     Limits.IsZero ((p.higherDirectImage q).obj L) := by
   sorry
 
-/-- Direct images in fibre degree `-d - 2`, for `d ≥ 0` (§1.1). -/
-theorem HasFibreDegree.higherDirectImage_of_neg {d : ℕ} (h : HasFibreDegree p L (-d - 2)) :
+/-- Direct images in fiber degree `-d - 2`, for `d ≥ 0` (§1.1). -/
+theorem HasFiberDegree.higherDirectImage_of_neg {d : ℕ} (h : HasFiberDegree p L (-d - 2)) :
     (∃ E : FiniteLocallyFreeSheaf.FixedRank Y (d + 1),
       Nonempty ((p.higherDirectImage 1).obj L ≅ E.obj.obj)) ∧
     ∀ q, q ≠ 1 → Limits.IsZero ((p.higherDirectImage q).obj L) := by
   sorry
 
-/-- The direct images of a line bundle with a fibre degree commute with every base change (§1.1). -/
-theorem HasFibreDegree.commutesWithBaseChange {d : ℤ} (h : HasFibreDegree p L d) (q : ℕ) :
+/-- The direct images of a line bundle with a fiber degree commute with every base change (§1.1). -/
+theorem HasFiberDegree.commutesWithBaseChange {d : ℤ} (h : HasFiberDegree p L d) (q : ℕ) :
     CommutesWithBaseChange p L q := by
   sorry
 
@@ -974,11 +985,11 @@ theorem isZero_higherDirectImage_of_two_le (F : X.Modules) [F.IsQuasicoherent] (
 
 variable (p) in
 /-- *Rank-two models* (§1.1): `p` is a projective bundle if and only if `X` has a line bundle of odd
-fibre degree. -/
+fiber degree. -/
 theorem exists_iso_projection_iff :
     (∃ W : FiniteLocallyFreeSheaf.FixedRank Y 2,
       Nonempty (Over.mk p ≅ Over.mk (projectiveBundle.projection Y W.obj.obj))) ↔
-    ∃ (L : X.Modules) (d : ℤ), Odd d ∧ HasFibreDegree p L d := by
+    ∃ (L : X.Modules) (d : ℤ), Odd d ∧ HasFiberDegree p L d := by
   sorry
 
 variable (p) in
@@ -988,18 +999,18 @@ theorem nonempty_higherDirectImage_canonicalModule_iso :
     Nonempty ((p.higherDirectImage 1).obj (canonicalModule p) ≅ 𝟙_ Y.Modules) := by
   sorry
 
-/-- *Duality* (§1.3). Let `L` have fibre degree `d ≥ 0` and `A` fibre degree `-2`, and let `N` be
+/-- *Duality* (§1.3). Let `L` have fiber degree `d ≥ 0` and `A` fiber degree `-2`, and let `N` be
 `L^∨ ⊗ A`, given by an isomorphism `L ⊗ N ≅ A`. Then the pairing `p_* L ⊗ R¹p_* N ⟶ R¹p_* A` induces
 an isomorphism `R¹p_* N ⟶ Hom(p_* L, R¹p_* A)`. The bundle `E` is `p_* L`. -/
-theorem HasFibreDegree.isIso_curry_higherDirectImagePairing {d : ℕ} (hL : HasFibreDegree p L d)
-    {N A : X.Modules} (hA : HasFibreDegree p A (-2)) (μ : L ⊗ N ≅ A) (E : FiniteLocallyFreeSheaf Y)
+theorem HasFiberDegree.isIso_curry_higherDirectImagePairing {d : ℕ} (hL : HasFiberDegree p L d)
+    {N A : X.Modules} (hA : HasFiberDegree p A (-2)) (μ : L ⊗ N ≅ A) (E : FiniteLocallyFreeSheaf Y)
     (e : E.obj ≅ (Scheme.Modules.pushforward p).obj L) :
     IsIso (MonoidalClosed.curry (higherDirectImagePairing p E e.hom μ.hom 1)) := by
   sorry
 
 section Kernel
 
-variable (p) [IsSeparated p] {N : X.Modules} (B : (Limits.pullback p p).Modules) [B.IsLocallyFree]
+variable (p) {N : X.Modules} (B : (Limits.pullback p p).Modules) [B.IsLocallyFree]
   [B.IsFiniteType]
 
 /-- *The map of a kernel on `X ×_Y X`* (§1.4). Let `J` be the ideal of the diagonal `δ` and `B` a
@@ -1018,23 +1029,30 @@ noncomputable def diagonalTransform
       ((Limits.pullback.snd p p).higherDirectImage 1).map u ≫
         inv (sectionConnecting (Limits.pullback.diagonal_snd p) B))
 
-variable {p B} {d : ℕ} (hN : HasFibreDegree p N (-d - 2))
+variable {p B} {d : ℕ} (hN : HasFiberDegree p N (-d - 2))
   {u : (Scheme.Modules.pullback (Limits.pullback.fst p p)).obj N ⟶
     B ⊗ (Limits.pullback.diagonal p).ker.sheaf}
-  (hu : HasZeroIdeal u ((Limits.pullback.diagonal p).ker ^ d))
+  (hu : VanishesExactlyOn u ((Limits.pullback.diagonal p).ker ^ d))
 
 include hN hu
 
-/-- If `N` has fibre degree `-d - 2` and `u : pr₁^* N ⟶ B ⊗ J` has zero ideal `J ^ d`, then `B` has
-no direct images along `pr₂`, and `δ^* B ⟶ R¹pr₂_* (B ⊗ J)` is an isomorphism (§1.4). -/
-theorem HasFibreDegree.isIso_sectionConnecting :
+/-- If `N` has fiber degree `-d - 2` and `u : pr₁^* N ⟶ B ⊗ J` vanishes exactly on `J ^ d`, then `B`
+has fiber degree `-1` for `pr₂` (§1.4). -/
+theorem HasFiberDegree.hasFiberDegree_snd_of_vanishesExactlyOn :
+    HasFiberDegree (Limits.pullback.snd p p) B (-1) := by
+  sorry
+
+/-- If `N` has fiber degree `-d - 2` and `u : pr₁^* N ⟶ B ⊗ J` vanishes exactly on `J ^ d`, then the
+connecting map `δ^* B ⟶ R¹pr₂_* (B ⊗ J)` of §0.4 is an isomorphism, because `B` has fiber degree
+`-1` for `pr₂` (§1.4). -/
+theorem HasFiberDegree.isIso_sectionConnecting :
     IsIso (sectionConnecting (Limits.pullback.diagonal_snd p) B) := by
   sorry
 
-/-- *The criterion* (§1.4). If `N` has fibre degree `-d - 2` and `u : pr₁^* N ⟶ B ⊗ J` has zero
-ideal `J ^ d`, then `R¹p_* N ⟶ p_* δ^* B` is an isomorphism if and only if every `binom(d, i)` is
-invertible on `Y`. -/
-theorem HasFibreDegree.isIso_diagonalTransform_iff :
+/-- *The criterion* (§1.4). If `N` has fiber degree `-d - 2` and `u : pr₁^* N ⟶ B ⊗ J` vanishes
+exactly on `J ^ d`, then `R¹p_* N ⟶ p_* δ^* B` is an isomorphism if and only if every `binom(d, i)`
+is invertible on `Y`. -/
+theorem HasFiberDegree.isIso_diagonalTransform_iff :
     IsIso (diagonalTransform p B (hN.isIso_sectionConnecting hu) u) ↔
       ∀ i ≤ d, IsUnit (d.choose i : Γ(Y, ⊤)) := by
   sorry
@@ -1043,13 +1061,12 @@ end Kernel
 
 section Theta
 
-variable [IsSeparated p] [SmoothOfRelativeDimension 1 p]
-
 variable (p) in
 omit [IsP1Fibration p] in
 /-- The ideal of the diagonal is the ideal of an effective Cartier divisor (§0.4). A `ℙ¹`-fibration
 satisfies the hypotheses on `p` by §1.1. -/
-theorem isEffectiveCartier_ker_diagonal : (Limits.pullback.diagonal p).ker.IsEffectiveCartier :=
+theorem isEffectiveCartier_ker_diagonal [IsSeparated p] [SmoothOfRelativeDimension 1 p] :
+    (Limits.pullback.diagonal p).ker.IsEffectiveCartier :=
   (isRelativeEffectiveCartier_ker_diagonal p).isEffectiveCartier
 
 variable (p) in
@@ -1067,12 +1084,14 @@ theorem nonempty_pullback_diagonal_diagonalPoles_iso {N : X.Modules} [N.IsLocall
   sorry
 
 variable {N : X.Modules} [N.IsLocallyFree] [N.IsFiniteType] {d : ℕ}
-  (hN : HasFibreDegree p N (-d - 2))
+  (hN : HasFiberDegree p N (-d - 2))
   (e : (Scheme.Modules.pullback (Limits.pullback.diagonal p)).obj (diagonalPoles p N d) ≅ L)
 
-/-- *The map `θ_L : R¹p_* (L ⊗ ω^{d+1}) ⟶ p_* L`* (§1.4), for `N = L ⊗ ω^{d+1}`. It is the map of
-the kernel `pr₁^* N ⟶ pr₁^* N(dδ)` given by the `d`-th power of the canonical section of `𝒪(δ)`.
--/
+/-- *The map `θ_L : R¹p_* (L ⊗ ω^{d+1}) ⟶ p_* L`* (§1.4). For `N` of fiber degree `-d - 2` and an
+isomorphism `e : δ^*(pr₁^* N((d + 1)δ)) ≅ L`, this is the map `R¹p_* N ⟶ p_* L` of the kernel
+`pr₁^* N ⟶ pr₁^* N(dδ)` given by the `d`-th power of the canonical section of `𝒪(δ)`. It depends on
+`e`. The roadmap's `θ_L` is the case `N = L ⊗ ω^{d+1}`, with the `e` given by the isomorphism
+`𝒪(-δ)|_δ ≅ ω` of §0.4. -/
 noncomputable def theta :
     (p.higherDirectImage 1).obj N ⟶ (Scheme.Modules.pushforward p).obj L :=
   have := isLocallyFree_twistPoles
@@ -1083,8 +1102,8 @@ noncomputable def theta :
     (d + 1)
   diagonalTransform p (diagonalPoles p N d)
       (hN.isIso_sectionConnecting
-        (hasZeroIdeal_polesKernel _ (isEffectiveCartier_ker_diagonal p) d))
-      (polesKernel _ (isEffectiveCartier_ker_diagonal p) d) ≫
+        (vanishesExactlyOn_canonicalSectionPow _ (isEffectiveCartier_ker_diagonal p) d))
+      (canonicalSectionPow _ (isEffectiveCartier_ker_diagonal p) d) ≫
     (Scheme.Modules.pushforward p).map e.hom
 
 /-- `θ_L` is an isomorphism if and only if every `binom(d, i)` is invertible on `Y` (§1.4). -/
@@ -1097,14 +1116,14 @@ theorem isIso_theta_iff : IsIso (theta hN e) ↔ ∀ i ≤ d, IsUnit (d.choose i
     (d + 1)
   rw [theta, isIso_comp_right_iff]
   exact hN.isIso_diagonalTransform_iff
-    (hasZeroIdeal_polesKernel _ (isEffectiveCartier_ker_diagonal p) d)
+    (vanishesExactlyOn_canonicalSectionPow _ (isEffectiveCartier_ker_diagonal p) d)
 
 end Theta
 
 variable {S : Scheme.{u}} (g : Y ⟶ S)
 
-/-- In fibre degree `-1` all direct images along `g ∘ p` vanish (§1.5). -/
-theorem HasFibreDegree.isZero_higherDirectImage_comp (h : HasFibreDegree p L (-1)) (q : ℕ) :
+/-- In fiber degree `-1` all direct images along `g ∘ p` vanish (§1.5). -/
+theorem HasFiberDegree.isZero_higherDirectImage_comp (h : HasFiberDegree p L (-1)) (q : ℕ) :
     Limits.IsZero (((p ≫ g).higherDirectImage q).obj L) := by
   obtain ⟨h₁, -⟩ := higherDirectImage_comp_of_one_row p g L 0 fun q _ ↦
     h.isZero_higherDirectImage q
@@ -1113,7 +1132,7 @@ theorem HasFibreDegree.isZero_higherDirectImage_comp (h : HasFibreDegree p L (-1
 
 /-- *The reflection* (§1.5): `R^{q+1}(gp)_* (L ⊗ ω^{d+1}) ≅ R^q(gp)_* L` and
 `(gp)_* (L ⊗ ω^{d+1}) = 0`. The roadmap also proves naturality and equivariance. -/
-theorem HasFibreDegree.higherDirectImage_comp_reflection {d : ℕ} (h : HasFibreDegree p L d)
+theorem HasFiberDegree.higherDirectImage_comp_reflection {d : ℕ} (h : HasFiberDegree p L d)
     (hd : ∀ i ≤ d, IsUnit (d.choose i : Γ(Y, ⊤))) :
     (∀ q, Nonempty (((p ≫ g).higherDirectImage (q + 1)).obj
         (L ⊗ TauCeti.tensorPow (canonicalModule p) (d + 1)) ≅
@@ -1132,7 +1151,8 @@ open TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle
 
 variable {Y : Scheme.{u}}
 
-/-- Multiplication `𝒪(m) ⊗ 𝒪(n) ≅ 𝒪(k)` for `m + n = k` on a projective bundle (§1.6). -/
+/-- Multiplication `𝒪(m) ⊗ 𝒪(n) ≅ 𝒪(k)` for `m + n = k` on a projective bundle (§1.6). For
+`k = m + n` Tau Ceti has it as `projectiveBundle.twistingSheafTensorProductIso`. -/
 noncomputable def twistingSheafMulIso (W : Y.Modules) [W.IsQuasicoherent] {m n k : ℤ}
     (h : m + n = k) :
     (twistingSheaf Y W m).obj ⊗ (twistingSheaf Y W n).obj ≅ (twistingSheaf Y W k).obj :=
@@ -1143,7 +1163,8 @@ noncomputable def twistingSheafMulIso (W : Y.Modules) [W.IsQuasicoherent] {m n k
         (isGeneratedInDegreeOne_gradedSymmetricAlgebra ⟨W, inferInstance⟩) U hU)) ≪≫
     eqToIso (by rw [h]; rfl)
 
-/-- The canonical map `Sym^d W ⟶ π_* 𝒪(d)` (§1.6). -/
+/-- The canonical map `Sym^d W ⟶ π_* 𝒪(d)` (§1.6). Tau Ceti has the isomorphism as
+`projectiveBundle.symmetricPowerIsoPushforwardTwistingSheaf`. -/
 noncomputable def symmetricPowerToPushforward (W : FiniteLocallyFreeSheaf Y) (d : ℕ) :
     ((FiniteLocallyFreeSheaf.symmetricPower Y d).obj W).obj ⟶
       (Scheme.Modules.pushforward (projection Y W.obj)).obj (twistingSheaf Y W.obj d).obj :=
@@ -1258,7 +1279,9 @@ def HasWeight (χ : GroupLike R (CommHopfAlgCat.quotient H P.borel))
     (x : ULift.{u} (Fin r) →₀ ℤ) : Prop :=
   torusRestriction P χ.val = MonoidAlgebra.single (Multiplicative.ofAdd x) 1
 
-/-- Every character of the torus extends uniquely to a character of the Borel subgroup (§0.9). -/
+/-- Every character of the torus extends uniquely to a character of the Borel subgroup (§0.9). For
+the parabolic subgroup of a cocharacter this is Tau Ceti's
+`BialgHom.parabolicCharacterEquivLevi`. -/
 theorem existsUnique_hasWeight (x : ULift.{u} (Fin r) →₀ ℤ) :
     ∃! χ : GroupLike R (CommHopfAlgCat.quotient H P.borel), HasWeight P χ x := by
   sorry
@@ -1513,7 +1536,7 @@ theorem isZero_derivedInduction_succ_of_mem_dominantChamber {x : ULift.{u} (Fin 
 
 /-- `ind x` is free of finite rank over `R`, and it is zero if and only if `x` is not dominant
 (§§4.3 and 4.5). -/
-theorem free_induced_character {x : ULift.{u} (Fin r) →₀ ℤ}
+theorem finite_free_and_isZero_iff_induced_characterComodule {x : ULift.{u} (Fin r) →₀ ℤ}
     {χ : GroupLike R (CommHopfAlgCat.quotient H P.borel)} (hχ : HasWeight P χ x) :
     Module.Finite R ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ)) ∧
     Module.Free R ((ComoduleCat.inducedFunctor (restriction P.borel)).obj (characterComodule χ)) ∧
@@ -1581,16 +1604,17 @@ theorem nonempty_derivedInduction_parabolic_iso {Q : HopfIdeal R H} (hQ : Q ≤ 
   sorry
 
 omit hb in
-/-- *Representations of higher rank* (§5.3 for `Q = B⁻`). Let `k` be a field of characteristic zero.
-If all weights of a finite-dimensional representation `V` of `B⁻` are singular, then `R^q ind V = 0`
-for all `q`. -/
-theorem isZero_derivedInduction_of_forall_singular {k : Type u} [Field k] [CharZero k]
+/-- *Representations of higher rank* (§5.3 for `Q = B⁻`). Let `k` be a field and `V` a
+finite-dimensional representation of `B⁻`. If every weight `x` of `V` is singular and `D⁻(x)` is
+invertible in `k`, then `R^q ind V = 0` for all `q`. In characteristic zero the condition on `D⁻(x)`
+always holds. -/
+theorem isZero_derivedInduction_of_forall_singular {k : Type u} [Field k]
     {H : CommHopfAlgCat.{u} k} [Algebra.FiniteType k H] [Algebra.Smooth k H] {P : Pinning k H r}
     (hb : IsNegativeBorel P b)
     (V : ComoduleCat.{u, u, u} k (CommHopfAlgCat.quotient H P.borel)) [Module.Finite k V]
     (hV : ∀ x : ULift.{u} (Fin r) →₀ ℤ,
       DiagonalizableGroup.weightSpace V (torusRestriction P) (Multiplicative.ofAdd x) ≠ ⊥ →
-        ∃ i, shiftedPairing Φ b x i = 0) (q : ℕ) :
+        (∃ i, shiftedPairing Φ b x i = 0) ∧ IsUnit (negWeightProduct Φ b x : k)) (q : ℕ) :
     Limits.IsZero ((derivedInduction (restriction P.borel) q).obj V) := by
   sorry
 
@@ -1719,8 +1743,8 @@ finite direct sum of representations `ind x` with `x` dominant. This contains th
 and of a discrete valuation ring (§7.3). Over a general base the multiplicities are vector bundles.
 -/
 theorem exists_iso_biproduct_induced {R : Type u} [CommRing R] [IsLocalRing R]
-    [ConnectedSpace (PrimeSpectrum R)] {H : CommHopfAlgCat.{u} R} [Algebra.FiniteType R H]
-    [Algebra.Smooth R H] {P : Pinning R H r} (hb : IsNegativeBorel P b)
+    {H : CommHopfAlgCat.{u} R} [Algebra.FiniteType R H] [Algebra.Smooth R H]
+    {P : Pinning R H r} (hb : IsNegativeBorel P b)
     (V : ComoduleCat.{u, u, u} R H) [Module.Finite R V] [Module.Free R V]
     (hV : ∀ x ∈ dominantChamber Φ b, DiagonalizableGroup.weightSpace V
         P.torus.coordinateMap.hom.toCoalgHom (Multiplicative.ofAdd x) ≠ ⊥ →
@@ -1746,8 +1770,9 @@ example : (∀ i ≤ 3, IsUnit (Nat.choose 3 i : ZMod 2)) ∧
   simp only [isUnit_iff_ne_zero]
   decide
 
-/-- §4.1 for `SL₂`: the weights `2` and `3` have `n = 3` and `n = 4`. In characteristic `2` the
-second is admissible and the first is not. -/
+/-- §4.1: `binomialProduct 3 = 2` and `binomialProduct 4 = 9`. For `SL₂` these are the numbers `D`
+of the weights `2` and `3`. So in characteristic `2` the second is admissible and the first is
+not. -/
 example : binomialProduct 3 = 2 ∧ binomialProduct 4 = 9 := by decide
 
 variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
@@ -1766,6 +1791,7 @@ example {i j k : ι} (hi : i ∈ b.support) (hj : j ∈ b.support)
     b.height k = 2 ∧ shiftedPairing P b 0 k = 3 := by
   have h₁ := b.height_add_zsmul (i := i) (j := j) (k := k) (z := 1) (by rw [hk, one_smul])
   have h₂ := b.flip.height_add_zsmul (i := j) (j := i) (k := k) (z := 2) (by
+    -- The roots of `P.flip` are the coroots of `P`, by definition.
     change P.coroot k = P.coroot j + (2 : ℤ) • P.coroot i
     rw [hk']
     module)
@@ -1780,7 +1806,7 @@ open AlgebraicGeometry TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Proje
 example {Y : Scheme.{u}} (W : FiniteLocallyFreeSheaf.FixedRank Y 2) (q : ℕ) :
     Limits.IsZero (((projectiveBundle.projection Y W.obj.obj).higherDirectImage q).obj
       (projectiveBundle.twistingSheaf Y W.obj.obj (-1)).obj) :=
-  (hasFibreDegree_twistingSheaf W (-1)).isZero_higherDirectImage q
+  (hasFiberDegree_twistingSheaf W (-1)).isZero_higherDirectImage q
 
 /-- `B⁻` against `B⁺`: the Borel subgroup in Tau Ceti's standard pinning of `GL_{r+1}` is upper
 triangular, with the roots `ε_i - ε_j` for `i < j`. In `IsNegativeBorel` it needs the base opposite
