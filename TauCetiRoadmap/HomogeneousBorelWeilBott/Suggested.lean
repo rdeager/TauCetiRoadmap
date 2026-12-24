@@ -69,11 +69,12 @@ An isomorphism in the form `Nonempty (_ ≅ _)` does not record naturality. The 
 
 Not prototyped here:
 
-* Linearized modules (§0.7), the quotient `𝒫/H` of a torsor (§0.8), and parabolic subgroups over `ℤ`
-  (§0.10).
+* The base change of the isomorphism for one nonzero row (§0.2).
+* Linearized modules (§0.6), the quotient `𝒫/H` of a torsor (§0.7), and parabolic subgroups over `ℤ`
+  (§0.9).
 * The connecting maps and the transpose of the pairing (§0.3), the sign of the exchange of factors
-  and the base change of the connecting map of a section (§0.5), and the statement about
-  `H^i(X, F)` in §0.6.
+  and the base change of the connecting map of a section (§0.4), and the statement about
+  `H^i(X, F)` in §0.5.
 * The normalization of the trace (§1.2), duality in any rank (§1.3), the naturality and base change
   of `θ` and its comparison with `Γ^d W ⟶ Sym^d W` (§1.4), equivariance (§1.5), and the Koszul
   complex, naturality and the comparison with the trace (§1.6).
@@ -103,7 +104,7 @@ universe u v w
 
 attribute [local instance] RootPairing.flip_isReduced
 
-/-! ## Layer 0: direct images (§§0.1–0.5) -/
+/-! ## Layer 0: direct images (§§0.1–0.4) -/
 
 section FlatCover
 
@@ -227,30 +228,6 @@ theorem higherDirectImagePairing_naturality (E : FiniteLocallyFreeSheaf Y) {L N 
     Category.assoc, h, ← Category.assoc (E.obj ◁ _), hn, Category.assoc, ← Functor.map_comp,
     whisker_exchange_assoc]
 
-variable {Z W : Scheme.{u}} {p : X ⟶ Y} {q : Z ⟶ Y} {a : W ⟶ X} {b : W ⟶ Z}
-
-/-- Multiplication of sections `p_* L ⊗ q_* K ⟶ r_* (L ⊠ K)` on a commutative square with diagonal
-`r = a ≫ p` (§0.4). -/
-noncomputable def pushforwardTensorHom (h : a ≫ p = b ≫ q) (L : X.Modules) (K : Z.Modules) :
-    (Scheme.Modules.pushforward p).obj L ⊗ (Scheme.Modules.pushforward q).obj K ⟶
-      (Scheme.Modules.pushforward (a ≫ p)).obj
-        ((Scheme.Modules.pullback a).obj L ⊗ (Scheme.Modules.pullback b).obj K) :=
-  ((Scheme.Modules.pushforward p).map
-      ((Scheme.Modules.pullbackPushforwardAdjunction a).unit.app L) ≫
-      (Scheme.Modules.pushforwardComp a p).hom.app _ ⊗ₘ
-    (Scheme.Modules.pushforward q).map
-      ((Scheme.Modules.pullbackPushforwardAdjunction b).unit.app K) ≫
-      (Scheme.Modules.pushforwardComp b q).hom.app _ ≫
-      (Scheme.Modules.pushforwardCongr h.symm).hom.app _) ≫
-    Functor.LaxMonoidal.μ (Scheme.Modules.pushforward (a ≫ p)) _ _
-
-/-- The Künneth formula in degree zero (§0.4). -/
-theorem isIso_pushforwardTensorHom (h : IsPullback a b p q) [QuasiCompact p] [QuasiSeparated p]
-    [Flat q] (L : X.Modules) [L.IsQuasicoherent]
-    (hL : Scheme.Modules.isFiniteLocallyFree Y ((Scheme.Modules.pushforward p).obj L))
-    (K : FiniteLocallyFreeSheaf Z) : IsIso (pushforwardTensorHom h.w L K.obj) := by
-  sorry
-
 end Pairing
 
 section Diagonal
@@ -260,13 +237,13 @@ open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
 variable {X Y : Scheme.{u}} (p : X ⟶ Y) [IsSeparated p] [SmoothOfRelativeDimension 1 p]
 
 /-- The diagonal of a separated smooth relative curve is a relative effective Cartier divisor for
-the second projection (§0.5). -/
+the second projection (§0.4). -/
 theorem isRelativeEffectiveCartier_ker_diagonal :
     (Limits.pullback.diagonal p).ker.IsRelativeEffectiveCartier (Limits.pullback.snd p p) :=
   Scheme.Hom.isRelativeEffectiveCartier_ker_of_smoothOfRelativeDimension _
     (Limits.pullback.diagonal_snd p)
 
-/-- A section `s` of `p` is the pullback of the diagonal along `x ↦ (x, s (p x))` (§0.5). -/
+/-- A section `s` of `p` is the pullback of the diagonal along `x ↦ (x, s (p x))` (§0.4). -/
 theorem isPullback_section_diagonal {p : X ⟶ Y} (s : Y ⟶ X) (hs : s ≫ p = 𝟙 Y) :
     IsPullback s s (Limits.pullback.lift (𝟙 X) (p ≫ s) (by simp [hs]))
       (Limits.pullback.diagonal p) := by
@@ -281,14 +258,14 @@ theorem isPullback_section_diagonal {p : X ⟶ Y} (s : Y ⟶ X) (hs : s ≫ p = 
   · rw [Category.assoc, h₂, h₁]
   · rw [Category.assoc, h₂]
 
-/-- The conormal algebra of a section is the pullback of that of the diagonal (§0.5). In degree one
+/-- The conormal algebra of a section is the pullback of that of the diagonal (§0.4). In degree one
 this is `s^* Ω_p ≅ s^* 𝒪(-s)`, with `Ω_p` in the form of the conormal sheaf of the diagonal. -/
 theorem isIso_normalConeAlgebraPullbackHom_section (s : Y ⟶ X) [IsImmersion s]
     (hs : s ≫ p = 𝟙 Y) :
     IsIso (Scheme.Hom.normalConeAlgebraPullbackHom (isPullback_section_diagonal s hs)) := by
   sorry
 
-/-- The residue sequence `0 ⟶ Ω_p ⟶ Ω_p(s) ⟶ s_* 𝒪_Y ⟶ 0` of a section (§0.5). The term `Ω_p(s)` is
+/-- The residue sequence `0 ⟶ Ω_p ⟶ Ω_p(s) ⟶ s_* 𝒪_Y ⟶ 0` of a section (§0.4). The term `Ω_p(s)` is
 specified by `Ω_p(s) ⊗ 𝒪(-s) ≅ Ω_p`. The roadmap fixes the maps, which this form does not. -/
 theorem exists_residue_sequence (s : Y ⟶ X) (hs : s ≫ p = 𝟙 Y) :
     ∃ S : ShortComplex X.Modules, S.ShortExact ∧
@@ -306,21 +283,21 @@ open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
 variable {P Z : Scheme.{u}} {f : P ⟶ Z} (s : Z ⟶ P) [IsClosedImmersion s]
 
 /-- For the ideal `J` of a closed immersion `s`, the composite `E ⊗ J ⟶ E ⟶ s_* s^* E` is zero
-(§0.5). -/
+(§0.4). -/
 theorem whiskerLeft_sheafιUnit_ker_comp_unit (E : P.Modules) :
     (E ◁ s.ker.sheafιUnit ≫ (ρ_ E).hom) ≫
       (Scheme.Modules.pullbackPushforwardAdjunction s).unit.app E = 0 := by
   sorry
 
 /-- The sequence `0 ⟶ E ⊗ J ⟶ E ⟶ s_* s^* E ⟶ 0` of a closed immersion `s` with ideal `J` is exact
-for every vector bundle `E` (§0.5). -/
+for every vector bundle `E` (§0.4). -/
 theorem shortExact_restriction (E : P.Modules) [E.IsLocallyFree] [E.IsFiniteType] :
     (ShortComplex.mk _ _ (whiskerLeft_sheafιUnit_ker_comp_unit s E)).ShortExact := by
   sorry
 
 variable {s} (hs : s ≫ f = 𝟙 Z)
 
-/-- *The connecting map of a section* (§0.5). Let `s` be a section of any morphism `f` that is a
+/-- *The connecting map of a section* (§0.4). Let `s` be a section of any morphism `f` that is a
 closed immersion with ideal `J`. The direct image of `0 ⟶ E ⊗ J ⟶ E ⟶ s_* s^* E ⟶ 0` along `f`
 gives `s^* E ⟶ R¹f_* (E ⊗ J)`. -/
 noncomputable def sectionConnecting (E : P.Modules) [E.IsLocallyFree] [E.IsFiniteType] :
@@ -330,7 +307,7 @@ noncomputable def sectionConnecting (E : P.Modules) [E.IsLocallyFree] [E.IsFinit
     f.higherDirectImageZeroIso.inv.app _ ≫
       (Scheme.Modules.pushforward f).rightDerivedδ (shortExact_restriction s E) 0 1
 
-/-- The connecting map of a section is an isomorphism if `f_* E` and `R¹f_* E` vanish (§0.5). -/
+/-- The connecting map of a section is an isomorphism if `f_* E` and `R¹f_* E` vanish (§0.4). -/
 theorem isIso_sectionConnecting (E : P.Modules) [E.IsLocallyFree] [E.IsFiniteType]
     (h₀ : Limits.IsZero ((f.higherDirectImage 0).obj E))
     (h₁ : Limits.IsZero ((f.higherDirectImage 1).obj E)) : IsIso (sectionConnecting hs E) := by
@@ -343,7 +320,7 @@ theorem isIso_sectionConnecting (E : P.Modules) [E.IsLocallyFree] [E.IsFiniteTyp
   rw [sectionConnecting]
   infer_instance
 
-/-- The connecting map of a section is natural in the vector bundle (§0.5). -/
+/-- The connecting map of a section is natural in the vector bundle (§0.4). -/
 theorem sectionConnecting_naturality {E F : P.Modules} [E.IsLocallyFree] [E.IsFiniteType]
     [F.IsLocallyFree] [F.IsFiniteType] (a : E ⟶ F) :
     (Scheme.Modules.pullback s).map a ≫ sectionConnecting hs F =
@@ -352,7 +329,7 @@ theorem sectionConnecting_naturality {E F : P.Modules} [E.IsLocallyFree] [E.IsFi
 
 end SectionConnecting
 
-/-! ### Complexes of flat modules (§0.6) -/
+/-! ### Complexes of flat modules (§0.5) -/
 
 section FlatComplexes
 
@@ -361,7 +338,7 @@ open Limits
 variable {R : Type u} [CommRing R]
 
 /-- In a bounded-above complex of modules, flat terms and flat homology above degree `i` make the
-cycle cokernel `K_i / Z_i(K)`, that is the boundaries in degree `i + 1`, flat (§0.6). -/
+cycle cokernel `K_i / Z_i(K)`, that is the boundaries in degree `i + 1`, flat (§0.5). -/
 theorem flat_cokernel_iCycles_of_flat_homology
     (K : CochainComplex (ModuleCat.{v} R) ℤ) (n i : ℤ) [K.IsStrictlyLE n]
     (hX : ∀ j, i < j → Module.Flat R (K.X j)) (hH : ∀ j, i < j → Module.Flat R (K.homology j)) :
@@ -389,7 +366,7 @@ theorem flat_cokernel_iCycles_of_flat_homology
     exact K.flat_cycles_of_flat_X_of_flat_cokernel (i + 1)
 
 /-- In a bounded-above complex of modules with flat terms in degrees at least `i` and flat homology
-above `i`, the cycles in degree `i` are flat (§0.6). -/
+above `i`, the cycles in degree `i` are flat (§0.5). -/
 theorem flat_cycles_of_flat_homology
     (K : CochainComplex (ModuleCat.{v} R) ℤ) (n i : ℤ) [K.IsStrictlyLE n]
     (hX : ∀ j, i ≤ j → Module.Flat R (K.X j)) (hH : ∀ j, i < j → Module.Flat R (K.homology j)) :
@@ -400,7 +377,7 @@ theorem flat_cycles_of_flat_homology
   exact K.flat_cycles_of_flat_X_of_flat_cokernel i
 
 /-- In a bounded-above complex whose terms and homology in degrees above `i` are flat, homology in
-degree `i` commutes with every base change (§0.6). -/
+degree `i` commutes with every base change (§0.5). -/
 theorem homologyBaseChange_bijective_of_flat_homology
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (n i : ℤ) [K.IsStrictlyLE n]
     (hX : ∀ j, i < j → Module.Flat R (K.X j)) (hH : ∀ j, i < j → Module.Flat R (K.homology j))
@@ -439,7 +416,7 @@ theorem homologyBaseChange_bijective_of_flat_homology
 
 end FlatComplexes
 
-/-! ### Induction in all degrees (§0.9) -/
+/-! ### Induction in all degrees (§0.8) -/
 
 section Induction
 
@@ -452,7 +429,7 @@ variable {R : Type u} [CommRing R]
   [AddCommGroup D] [Module R D] [Coalgebra R D] [Module.Flat R D]
 
 /-- The right derived functors `R^i ind` of cotensor induction along a map of flat coalgebras
-(§0.9). -/
+(§0.8). -/
 noncomputable abbrev derivedInduction (f : C →ₗc[R] D) (i : ℕ) :
     ComoduleCat.{u, u, u} R D ⥤ ComoduleCat.{u, u, u} R C :=
   (ComoduleCat.inducedFunctor f).rightDerived i
@@ -477,7 +454,7 @@ noncomputable def inducedCofreeIso (f : C →ₗc[R] D) :
     ((ComoduleCat.inducedAdjunction f).comp (ComoduleCat.cofreeAdjunction R D))
     (ComoduleCat.cofreeAdjunction R C)
 
-/-- Cofree comodules are acyclic for induction, over every commutative ring (§0.9). The module `M`
+/-- Cofree comodules are acyclic for induction, over every commutative ring (§0.8). The module `M`
 need not be injective. -/
 theorem isZero_derivedInduction_succ_cofree (f : C →ₗc[R] D) (M : ModuleCat.{u} R) (i : ℕ) :
     Limits.IsZero ((derivedInduction f (i + 1)).obj (ComoduleCat.cofree R D M)) := by
@@ -488,7 +465,7 @@ theorem isZero_derivedInduction_succ_cofree (f : C →ₗc[R] D) (M : ModuleCat.
       (ComoduleCat.cofreeFunctor.{u, u, u} R D) (ComoduleCat.inducedFunctor f)
       (Functor.rightUnitor _ ≪≫ (inducedCofreeIso f).symm) (i + 1)).app M).symm
 
-/-- *Transitivity* (§0.9). If only `R^a ind` along `g` is nonzero on `V`, then the derived functors
+/-- *Transitivity* (§0.8). If only `R^a ind` along `g` is nonzero on `V`, then the derived functors
 of induction along the composite are those along `f`, applied to `R^a ind V` and shifted by `a`. -/
 theorem derivedInduction_comp_of_one_row {E : Type u} [AddCommGroup E] [Module R E] [Coalgebra R E]
     [Module.Flat R E] (f : C →ₗc[R] D) (g : D →ₗc[R] E) (a : ℕ) (V : ComoduleCat.{u, u, u} R E)
@@ -498,7 +475,7 @@ theorem derivedInduction_comp_of_one_row {E : Type u} [AddCommGroup E] [Module R
     ∀ n < a, Limits.IsZero ((derivedInduction (g.comp f) n).obj V) := by
   sorry
 
-/-- *Flat base change* (§0.9): `A ⊗ R^i ind V ≅ R^i ind (A ⊗ V)` for a flat `R`-algebra `A`. -/
+/-- *Flat base change* (§0.8): `A ⊗ R^i ind V ≅ R^i ind (A ⊗ V)` for a flat `R`-algebra `A`. -/
 theorem nonempty_flatBaseChange_derivedInduction_iso (f : C →ₗc[R] D) (A : Type u) [CommRing A]
     [Algebra R A] [Module.Flat R A] (V : ComoduleCat.{u, u, u} R D) (i : ℕ) :
     Nonempty ((ComoduleCat.baseChange R _ A).obj ((derivedInduction f i).obj V) ≅
@@ -506,7 +483,7 @@ theorem nonempty_flatBaseChange_derivedInduction_iso (f : C →ₗc[R] D) (A : T
         ((ComoduleCat.baseChange R _ A).obj V)) := by
   sorry
 
-/-- *Tensor identity* (§0.9): `M ⊗ R^i ind V ≅ R^i ind (M ⊗ V)` for a representation `M` of the
+/-- *Tensor identity* (§0.8): `M ⊗ R^i ind V ≅ R^i ind (M ⊗ V)` for a representation `M` of the
 larger group that is flat over `R`. On the right `M` is restricted along `f`. -/
 theorem nonempty_tensor_derivedInduction_iso {C D : Type u} [CommRing C] [HopfAlgebra R C]
     [Module.Flat R C] [CommRing D] [HopfAlgebra R D] [Module.Flat R D] (f : C →ₐc[R] D)
@@ -522,7 +499,7 @@ theorem nonempty_tensor_derivedInduction_iso {C D : Type u} [CommRing C] [HopfAl
 
 end Induction
 
-/-! ### Weights and binomial coefficients (§§0.11–0.12) -/
+/-! ### Weights and binomial coefficients (§§0.10–0.11) -/
 
 section Weights
 
@@ -530,25 +507,25 @@ open TauCeti RootPairing
 
 variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
 
-/-- The integer `n_β(x) = ⟨x, β^∨⟩ + ht(β^∨)` (§0.11). The height is that of the coroot. If `ρ` is
+/-- The integer `n_β(x) = ⟨x, β^∨⟩ + ht(β^∨)` (§0.10). The height is that of the coroot. If `ρ` is
 defined, this is `⟨x + ρ, β^∨⟩`. -/
 noncomputable def shiftedPairing (x : M) (i : ι) : ℤ := P.coroot' i x + b.flip.height i
 
 variable [Finite ι] [P.IsCrystallographic] [P.IsReduced]
 
-/-- `2 n_β(x) = ⟨2x + 2ρ, β^∨⟩` (§0.11). -/
+/-- `2 n_β(x) = ⟨2x + 2ρ, β^∨⟩` (§0.10). -/
 theorem two_mul_shiftedPairing (x : M) (i : ι) :
     2 * shiftedPairing P b x i = P.coroot' i ((2 : ℤ) • x + twoWeylVector P b) := by
   rw [map_add, map_smul, coroot'_twoWeylVector_eq_two_mul_height_flip, shiftedPairing, mul_add,
     smul_eq_mul, Int.cast_id]
 
 /-- The dot action on `M` without division by two: `w • x = w x - ∑ β`, over the positive roots `β`
-with `w⁻¹ β` negative (§0.11). Tau Ceti has it as `RootPairing.latticeDotAction`. -/
+with `w⁻¹ β` negative (§0.10). Tau Ceti has it as `RootPairing.latticeDotAction`. -/
 noncomputable def latticeDotAction (w : P.weylGroup) (x : M) : M :=
   w • x - ∑ i ∈ inversionsFinset P b w⁻¹, P.root i
 
 omit [P.IsCrystallographic] [P.IsReduced] in
-/-- `2 (w • x) + 2ρ = w (2x + 2ρ)` (§0.11). -/
+/-- `2 (w • x) + 2ρ = w (2x + 2ρ)` (§0.10). -/
 theorem two_smul_latticeDotAction_add (w : P.weylGroup) (x : M) :
     (2 : ℤ) • latticeDotAction P b w x + twoWeylVector P b =
       w • ((2 : ℤ) • x + twoWeylVector P b) := by
@@ -556,7 +533,7 @@ theorem two_smul_latticeDotAction_add (w : P.weylGroup) (x : M) :
   rw [smul_add, smul_comm w (2 : ℤ) x, latticeDotAction, smul_sub, sub_eq_iff_eq_add.mp h, neg_smul]
   abel
 
-/-- `n_{wβ}(w • x) = n_β(x)` (§0.11). -/
+/-- `n_{wβ}(w • x) = n_β(x)` (§0.10). -/
 theorem shiftedPairing_latticeDotAction (w : P.weylGroup) (x : M) (i : ι) :
     shiftedPairing P b (latticeDotAction P b w x) (P.weylGroupToPerm w i) =
       shiftedPairing P b x i := by
@@ -565,10 +542,10 @@ theorem shiftedPairing_latticeDotAction (w : P.weylGroup) (x : M) (i : ι) :
     ← two_mul_shiftedPairing] at h
   omega
 
-/-- The dot reflection `x ↦ x - n_β(x) β` (§0.11). For `β` simple this is `x - (⟨x, β^∨⟩ + 1) β`. -/
+/-- The dot reflection `x ↦ x - n_β(x) β` (§0.10). For `β` simple this is `x - (⟨x, β^∨⟩ + 1) β`. -/
 noncomputable def dotReflection (i : ι) (x : M) : M := x - shiftedPairing P b x i • P.root i
 
-/-- The reflection in any root `β` acts by `s_β • x = x - n_β(x) β` (§0.11). -/
+/-- The reflection in any root `β` acts by `s_β • x = x - n_β(x) β` (§0.10). -/
 theorem latticeDotAction_ofIdx (i : ι) (x : M) :
     latticeDotAction P b (RootPairing.weylGroup.ofIdx P i) x = dotReflection P b i x := by
   have : Module.IsReflexive ℤ M := .of_isPerfPair P.toLinearMap
@@ -581,19 +558,19 @@ theorem latticeDotAction_ofIdx (i : ι) (x : M) :
   abel
 
 omit [Finite ι] [P.IsCrystallographic] [P.IsReduced] in
-/-- At a simple root, `n_α(x) = ⟨x, α^∨⟩ + 1` (§0.11). -/
+/-- At a simple root, `n_α(x) = ⟨x, α^∨⟩ + 1` (§0.10). -/
 theorem shiftedPairing_of_mem_support {i : ι} (hi : i ∈ b.support) (x : M) :
     shiftedPairing P b x i = P.coroot' i x + 1 := by
   rw [shiftedPairing, show b.flip.height i = 1 from b.flip.height_one_of_mem_support hi]
 
 omit [Finite ι] [P.IsCrystallographic] [P.IsReduced] in
-/-- `x` is fixed by the dot reflection in `β` if and only if `n_β(x) = 0` (§0.11). -/
+/-- `x` is fixed by the dot reflection in `β` if and only if `n_β(x) = 0` (§0.10). -/
 theorem dotReflection_eq_self_iff (i : ι) (x : M) :
     dotReflection P b i x = x ↔ shiftedPairing P b x i = 0 := by
   have : Module.IsReflexive ℤ M := .of_isPerfPair P.toLinearMap
   rw [dotReflection, sub_eq_self, smul_eq_zero, or_iff_left (P.ne_zero i)]
 
-/-- The step of the Borel–Weil–Bott algorithm (§0.11): if `α` is simple and `n_α(x) < 0`, the set of
+/-- The step of the Borel–Weil–Bott algorithm (§0.10): if `α` is simple and `n_α(x) < 0`, the set of
 positive roots with `n_β < 0` loses `α`, and the rest is moved by `s_α`. -/
 theorem setOf_shiftedPairing_dotReflection_neg {i : ι} (hi : i ∈ b.support) (x : M)
     (hx : shiftedPairing P b x i < 0) :
@@ -632,7 +609,7 @@ theorem latticeDotAction_mem_dominantChamber_iff (w : P.weylGroup) (x : M) :
   rw [shiftedPairing, hht] at h
   omega
 
-/-- A regular weight has a unique dominant dot conjugate (§0.11). -/
+/-- A regular weight has a unique dominant dot conjugate (§0.10). -/
 theorem existsUnique_latticeDotAction_mem_dominantChamber (x : M)
     (hx : ∀ i, shiftedPairing P b x i ≠ 0) :
     ∃! w : P.weylGroup, latticeDotAction P b w x ∈ dominantChamber P b := by
@@ -656,7 +633,7 @@ theorem existsUnique_latticeDotAction_mem_dominantChamber (x : M)
   exact mul_inv_eq_one.1 h
 
 /-- If `w • x` is dominant, the inversions of `w` are the positive roots with `n_β(x) < 0`, so there
-are `ℓ(w)` of them by `TauCeti.length_weylCoxeterSystem_eq` (§0.11). -/
+are `ℓ(w)` of them by `TauCeti.length_weylCoxeterSystem_eq` (§0.10). -/
 theorem inversions_eq_of_latticeDotAction_mem_dominantChamber (w : P.weylGroup) (x : M)
     (hw : latticeDotAction P b w x ∈ dominantChamber P b) :
     inversions P b w = {i | b.IsPos i ∧ shiftedPairing P b x i < 0} := by
@@ -682,7 +659,7 @@ open TauCeti
 
 variable (R : Type*) [CommRing R]
 
-/-- The binary copairing `(x ⊗ y - y ⊗ x) ^ d` in `Sym W ⊗ Sym W` (§0.12). -/
+/-- The binary copairing `(x ⊗ y - y ⊗ x) ^ d` in `Sym W ⊗ Sym W` (§0.11). -/
 theorem tmul_sub_tmul_swap_pow {W : Type*} [AddCommGroup W] [Module R W] (x y : W) (d : ℕ) :
     (SymmetricAlgebra.ι R W x ⊗ₜ[R] SymmetricAlgebra.ι R W y -
         SymmetricAlgebra.ι R W y ⊗ₜ[R] SymmetricAlgebra.ι R W x) ^ d =
@@ -701,7 +678,7 @@ theorem tmul_sub_tmul_swap_pow {W : Type*} [AddCommGroup W] [Module R W] (x y : 
   · rw [h.neg_one_pow, h.neg_one_pow, neg_one_smul]
     ring
 
-/-- The binary copairing is perfect if and only if all `binom(d, i)` are invertible (§0.12). Tau
+/-- The binary copairing is perfect if and only if all `binom(d, i)` are invertible (§0.11). Tau
 Ceti's `binaryFormDual` is the map that it gives for a free module with basis `x, y`, up to the sign
 `(-1) ^ d`. -/
 theorem bijective_binaryFormDual_iff (d : ℕ) :
@@ -727,7 +704,7 @@ theorem bijective_binaryFormDual_iff (d : ℕ) :
       ← mul_assoc, Ring.mul_inverse_cancel _ (hu j), one_mul]
 
 /-- All binomial coefficients `binom(d, i)` with `d < m` are invertible if and only if `(m - 1)!` is
-(§0.12). -/
+(§0.11). -/
 theorem forall_isUnit_choose_iff (m : ℕ) (hm : 1 ≤ m) :
     (∀ d < m, ∀ i ≤ d, IsUnit (d.choose i : R)) ↔ IsUnit ((m - 1).factorial : R) := by
   constructor
@@ -748,7 +725,7 @@ theorem forall_isUnit_choose_iff (m : ℕ) (hm : 1 ≤ m) :
         (Nat.factorial_dvd_factorial (by omega : d ≤ m - 1)))) h
 
 /-- Over a field of characteristic `p`, all `binom(d, i)` with `i ≤ d` are invertible if and only if
-`d + 1 = c p ^ r` with `1 ≤ c < p` (§0.12). -/
+`d + 1 = c p ^ r` with `1 ≤ c < p` (§0.11). -/
 theorem forall_isUnit_choose_iff_of_charP (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
     (d : ℕ) : (∀ i ≤ d, IsUnit (d.choose i : k)) ↔
       ∃ c r : ℕ, 1 ≤ c ∧ c < p ∧ d + 1 = c * p ^ r := by
@@ -896,7 +873,7 @@ theorem HasFibreDegree.of_iso {L L' : X.Modules} {d : ℤ} (h : HasFibreDegree p
   obtain ⟨t, ht⟩ := h
   exact ⟨t, fun i ↦ (ht i).map fun f ↦ ((Scheme.Modules.pullback (t.total i)).mapIso e).symm ≪≫ f⟩
 
-/-- The relative canonical module `ω` of `p`, as the conormal sheaf of the diagonal (§0.5). -/
+/-- The relative canonical module `ω` of `p`, as the conormal sheaf of the diagonal (§0.4). -/
 noncomputable abbrev canonicalModule : X.Modules := (Limits.pullback.diagonal p).conormal.obj
 
 section BaseChange
@@ -931,6 +908,17 @@ theorem hasFibreDegree_canonicalModule : HasFibreDegree p (canonicalModule p) (-
   sorry
 
 variable {p} {L : X.Modules}
+
+/-- *Fibre criterion* (§1.1). A line bundle has fibre degree `d` if and only if it is `𝒪(d)` on every
+projective line over a field that is a base change of `p`. -/
+theorem hasFibreDegree_iff_forall_field (hL : SheafOfModules.isInvertible X L) (d : ℤ) :
+    HasFibreDegree p L d ↔ ∀ (K : Type u) [Field K]
+      (W : FiniteLocallyFreeSheaf.FixedRank (Spec (.of K)) 2)
+      (a : projectiveBundle (Spec (.of K)) W.obj.obj ⟶ X) (c : Spec (.of K) ⟶ Y),
+      IsPullback a (projectiveBundle.projection (Spec (.of K)) W.obj.obj) p c →
+        Nonempty ((Scheme.Modules.pullback a).obj L ≅
+          (projectiveBundle.twistingSheaf (Spec (.of K)) W.obj.obj d).obj) := by
+  sorry
 
 /-- The fibre degree is unique if `Y` is not empty (§1.1). -/
 theorem HasFibreDegree.unique [Nonempty Y] {d d' : ℤ} (h : HasFibreDegree p L d)
@@ -1015,7 +1003,7 @@ variable (p) [IsSeparated p] {N : X.Modules} (B : (Limits.pullback p p).Modules)
   [B.IsFiniteType]
 
 /-- *The map of a kernel on `X ×_Y X`* (§1.4). Let `J` be the ideal of the diagonal `δ` and `B` a
-vector bundle for which the connecting map `δ^* B ⟶ R¹pr₂_* (B ⊗ J)` of §0.5 is an isomorphism. A
+vector bundle for which the connecting map `δ^* B ⟶ R¹pr₂_* (B ⊗ J)` of §0.4 is an isomorphism. A
 map `u : pr₁^* N ⟶ B ⊗ J` gives
 `p^* R¹p_* N ⟶ R¹pr₂_* pr₁^* N ⟶ R¹pr₂_* (B ⊗ J) ≅ δ^* B`, and this is the adjoint map
 `R¹p_* N ⟶ p_* δ^* B`. -/
@@ -1059,7 +1047,7 @@ variable [IsSeparated p] [SmoothOfRelativeDimension 1 p]
 
 variable (p) in
 omit [IsP1Fibration p] in
-/-- The ideal of the diagonal is the ideal of an effective Cartier divisor (§0.5). A `ℙ¹`-fibration
+/-- The ideal of the diagonal is the ideal of an effective Cartier divisor (§0.4). A `ℙ¹`-fibration
 satisfies the hypotheses on `p` by §1.1. -/
 theorem isEffectiveCartier_ker_diagonal : (Limits.pullback.diagonal p).ker.IsEffectiveCartier :=
   (isRelativeEffectiveCartier_ker_diagonal p).isEffectiveCartier
@@ -1071,7 +1059,7 @@ noncomputable abbrev diagonalPoles (N : X.Modules) (d : ℕ) : (Limits.pullback 
     (Limits.pullback.diagonal p).ker (d + 1)
 
 /-- For `N = L ⊗ ω^{d+1}`, the restriction of `pr₁^* N((d + 1)δ)` to the diagonal is `L` (§1.4). The
-roadmap fixes this isomorphism by the isomorphism `𝒪(-δ)|_δ ≅ ω` of §0.5. -/
+roadmap fixes this isomorphism by the isomorphism `𝒪(-δ)|_δ ≅ ω` of §0.4. -/
 theorem nonempty_pullback_diagonal_diagonalPoles_iso {N : X.Modules} [N.IsLocallyFree]
     [N.IsFiniteType] (d : ℕ) (e : N ≅ L ⊗ TauCeti.tensorPow (canonicalModule p) (d + 1)) :
     Nonempty ((Scheme.Modules.pullback (Limits.pullback.diagonal p)).obj (diagonalPoles p N d) ≅
@@ -1270,7 +1258,7 @@ def HasWeight (χ : GroupLike R (CommHopfAlgCat.quotient H P.borel))
     (x : ULift.{u} (Fin r) →₀ ℤ) : Prop :=
   torusRestriction P χ.val = MonoidAlgebra.single (Multiplicative.ofAdd x) 1
 
-/-- Every character of the torus extends uniquely to a character of the Borel subgroup (§0.10). -/
+/-- Every character of the torus extends uniquely to a character of the Borel subgroup (§0.9). -/
 theorem existsUnique_hasWeight (x : ULift.{u} (Fin r) →₀ ℤ) :
     ∃! χ : GroupLike R (CommHopfAlgCat.quotient H P.borel), HasWeight P χ x := by
   sorry
@@ -1326,7 +1314,7 @@ def binomialProduct (n : ℕ) : ℕ := ∏ i ∈ Finset.range n, (n - 1).choose 
 variable {ι M N : Type*} [AddCommGroup M] [AddCommGroup N] (P : RootPairing ι ℤ M N) (b : P.Base)
   [Finite ι] [P.IsCrystallographic] [P.IsReduced]
 
-/-- `n_{s_α β}(x) = n_β(x) - ⟨α, β^∨⟩ n_α(x)` (§0.11). For `α = β` this is `n_{-β}(x) = -n_β(x)`. -/
+/-- `n_{s_α β}(x) = n_β(x) - ⟨α, β^∨⟩ n_α(x)` (§0.10). For `α = β` this is `n_{-β}(x) = -n_β(x)`. -/
 theorem shiftedPairing_reflectionPerm (x : M) (i j : ι) :
     shiftedPairing P b x (P.reflectionPerm i j) =
       shiftedPairing P b x j - P.pairing i j * shiftedPairing P b x i := by
@@ -1336,7 +1324,7 @@ theorem shiftedPairing_reflectionPerm (x : M) (i j : ι) :
     root_coroot'_eq_pairing, smul_eq_mul] at h
   linarith
 
-/-- If `x` is dominant, then `n_β(x) > 0` for every positive root `β` (§0.11). -/
+/-- If `x` is dominant, then `n_β(x) > 0` for every positive root `β` (§0.10). -/
 theorem shiftedPairing_pos {x : M} (hx : x ∈ dominantChamber P b) {i : ι} (hi : b.IsPos i) :
     0 < shiftedPairing P b x i :=
   add_pos_of_nonneg_of_pos (coroot'_nonneg_of_mem_posRoots P b hx ((mem_posRoots P b i).2 hi))
@@ -1770,7 +1758,7 @@ omit [Finite ι] [P.IsCrystallographic] [P.IsReduced] in
 theorem dotReflection_zero {i : ι} (hi : i ∈ b.support) : dotReflection P b i 0 = -P.root i := by
   simp [dotReflection, shiftedPairing_of_mem_support P b hi]
 
-/-- §0.11: `n_β(0)` is the height of the coroot and not of the root. In type `B₂` let `α` be the
+/-- §0.10: `n_β(0)` is the height of the coroot and not of the root. In type `B₂` let `α` be the
 long simple root and `β` the short one. The short root `γ = α + β` has height `2`, but
 `γ^∨ = 2 α^∨ + β^∨`, so `n_γ(0) = 3`. -/
 example {i j k : ι} (hi : i ∈ b.support) (hj : j ∈ b.support)
