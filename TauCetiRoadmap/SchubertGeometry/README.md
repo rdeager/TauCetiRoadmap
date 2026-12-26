@@ -244,7 +244,7 @@ For a nondegenerate alternating form ω on k^(2m), the bound dim U≤m for isotr
 
 ### 1.6 Isotropic flags of a symplectic or odd orthogonal bundle (S1.6)
 
-Let E/S be finite locally free with one of the following structures: a nondegenerate alternating form ω on E of rank 2m, or an ordinary quadratic form q on E of rank 2m+1 with polar form b (LefschetzPencilsAndVanishingCycles §2.1). No invertibility of 2 is assumed. A subbundle F⊂E with locally free quotient is isotropic when ω|_F=0, respectively q|_F=0. Construct the scheme of isotropic flags F_1⊂…⊂F_s of ranks 0<r_1<…<r_s≤m as a closed subscheme of the relative flag scheme of S1.1. It is cut out by the vanishing of ω, respectively q, on the universal F_s, and it represents isotropic flags over every S′→S. For one step, an alternating form and an affine base this is Tau Ceti's `Module.Grassmannian.schemeIsotropicLocus`. Prove it over a general base, for flags of several steps and for quadratic forms, with smoothness. S1.5 is the symplectic Grassmannian over a field, with its group coordinates.
+Let E/S be finite locally free with one of the following structures: a nondegenerate alternating form ω on E of rank 2m, or an ordinary quadratic form q on E of rank 2m+1 with polar form b (LefschetzPencilsAndVanishingCycles §2.1). No invertibility of 2 is assumed. A subbundle F⊂E with locally free quotient is isotropic when ω|_F=0, respectively q|_F=0. Construct the scheme of isotropic flags F_1⊂…⊂F_s of ranks 0<r_1<…<r_s≤m as a closed subscheme of the relative flag scheme of S1.1. It is cut out by the vanishing of ω, respectively q, on the universal F_s, and it represents isotropic flags over every S′→S. For one subbundle of rank r, an alternating form and an affine base, this is the closed subscheme defined by Tau Ceti's ideal sheaf `Module.Grassmannian.schemeIsotropicLocus`, for the quotient rank 2m−r. It remains to construct the scheme over a general base, for flags of several steps and for quadratic forms, and to prove in every case that it is smooth. S1.5 is the symplectic Grassmannian over a field, with its group coordinates.
 
 - For isotropic F of rank r, the orthogonal F^⊥ for ω, respectively b, is a subbundle of corank r that contains F, and F^⊥/F carries a form of the same kind of rank 2(m−r), respectively 2(m−r)+1. In particular r≤m.
 - Zariski-locally on S, E is the orthogonal sum of a hyperbolic bundle F⊕F′, with F and F′ isotropic and dual to each other under the form, and a complement isomorphic to F^⊥/F.
@@ -263,7 +263,7 @@ Let E/S be finite locally free with one of the following structures: a nondegene
 
 Even orthogonal rank is not treated here. There the maximal isotropic subbundles form two families, and étale-locally an isotropic subbundle of rank m−1 lies in exactly one member of each.
 
-*Needs:* S1.0–S1.1 and S1.5; Tau Ceti `Module.Grassmannian.schemeIsotropicLocus`, `Module.Grassmannian.schemeIsotropicLocusHomEquiv` and `Module.Grassmannian.lagrangianChartIso`, for one alternating step over an affine base; ReductiveGroups Layer 9; LefschetzPencilsAndVanishingCycles §2.1; SchemeAndStackFoundations Layer 1 descent and closed subschemes.
+*Needs:* S1.0–S1.1 and S1.5; Tau Ceti `Module.Grassmannian.schemeIsotropicLocus` and `Module.Grassmannian.schemeIsotropicLocusHomEquiv` for one alternating step over an affine base; ReductiveGroups §§9B.5 and 9B.6; LefschetzPencilsAndVanishingCycles §2.1; SchemeAndStackFoundations Layer 1 descent and closed subschemes.
 
 ### Examples
 
@@ -271,7 +271,7 @@ For Gr(2,4), pivots (1,2), (1,3) and (3,4) have dimensions 0, 1 and 4. The empty
 
 ### Dependencies
 
-ModularCurves §0G; ReductiveGroups Layers 7–9; SchemeAndStackFoundations Layer 1 descent and closed subschemes; the native affine Grassmannian scheme, basis-flag pivots, isotropic-locus ideal and Lagrangian basis extension of the From Tau Ceti contract for S1.1, S1.3 and S1.5; Mathlib's orthogonal-complement rank formula and `Matrix.J` for S1.5. The comparison of S1.4's determinantal schemes with Schubert closures is downstream, in S5.8.
+ModularCurves §0G; ReductiveGroups Layers 7–9; SchemeAndStackFoundations Layer 1 descent and closed subschemes; the native affine Grassmannian scheme, basis-flag pivots, isotropic-locus ideal and Lagrangian basis extension of the From Tau Ceti contract for S1.1, S1.3 and S1.5; Mathlib's orthogonal-complement rank formula and `Matrix.J` for S1.5. S1.6 uses the isotropic locus and its functor of points from the Tau Ceti contract and the normal form of ordinary quadratic forms from LefschetzPencilsAndVanishingCycles §2.1. The comparison of S1.4's determinantal schemes with Schubert closures is downstream, in S5.8.
 
 ## Layer 2: All-word Bott–Samelson and crank interfaces (S2)
 
@@ -1719,10 +1719,12 @@ by the values of the base change of ω on a point N of the Grassmannian over A;
 change and `Module.Grassmannian.isotropicLocus_le_ker_iff` that the base change
 of N along A→B is isotropic exactly when B kills that ideal. No hypothesis on
 ω or on 2 is made there; the file does not glue these ideals into a closed
-subscheme. `TauCeti/AlgebraicGeometry/Grassmannian/Isotropic/Basic.lean` does:
-`Module.Grassmannian.schemeIsotropicLocus` is the closed subscheme of the
-Grassmannian scheme over Spec R, and
-`Module.Grassmannian.schemeIsotropicLocusHomEquiv` describes its points. Over a field,
+subscheme. `TauCeti/AlgebraicGeometry/Grassmannian/Isotropic.lean` does:
+`Module.Grassmannian.schemeIsotropicLocus` is the ideal sheaf of a closed
+subscheme of the Grassmannian scheme of quotient rank q over Spec R, and
+`Module.Grassmannian.schemeIsotropicLocusHomEquiv` identifies the points of
+this subscheme over an R-algebra A with the A-submodules of A⊗M that are
+isotropic for ω and have finite projective quotient of constant rank q. Over a field,
 `LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J_inl_eq`
 (`TauCeti/LinearAlgebra/BilinearForm/LagrangianBasis.lean`) extends any basis
 e of a Lagrangian U=U^⊥ of a nondegenerate alternating form on a
@@ -2158,6 +2160,12 @@ Jean-Pierre Serre, *Géométrie algébrique et géométrie analytique*, Annales 
 l’Institut Fourier 6 (1956), §12, Theorems 1–3, pp. 19–20, and §§13–17,
 pp. 20–27, gives the projective proof (SerreGAGA lines 735, 741 and 746).
 The scheme-theoretic nilpotent generality is taken from SGA1.
+
+Jerzy Weyman, *Cohomology of Vector Bundles and Syzygies*, Cambridge Tracts in
+Mathematics 149, Cambridge University Press, 2003, §4.3, describes the isotropic
+flags and Grassmannians of a symplectic and of an odd orthogonal space in
+characteristic zero, and states that the flag varieties can be constructed for
+bundles (S1.6).
 
 Michel Brion, *Lectures on the geometry of flag varieties*,
 arXiv:math/0410240v1 (2004), §§1.1–1.4, 2.1–2.3 and 3.3–3.4
