@@ -43,7 +43,9 @@ public import TauCeti.RingTheory.Idempotents.Connected.Spectrum
 
 **This file is not the roadmap and is not exhaustive.** The definitive document is `README.md`. The
 statements here suggest Lean forms for particular milestones. Discharging them finishes neither a
-layer nor the roadmap. Proofs of the longer targets are left as `sorry`. Short ones are given.
+layer nor the roadmap. The open targets are the theorems whose proof is `sorry`. The other theorems
+are proved here. Some are targets of the roadmap that are short or follow from open ones, and the
+rest support the statements. The examples at the end test conventions and small values.
 
 * Layer 0: direct images on a flat cover and along a composite, pairings, the diagonal of a relative
   curve, the connecting map of a section, complexes of flat modules, `R^i ind` for comodules over
@@ -526,7 +528,8 @@ theorem two_mul_shiftedPairing (x : M) (i : ι) :
     smul_eq_mul, Int.cast_id]
 
 /-- The dot action on `M` without division by two: `w • x = w x - ∑ β`, over the positive roots `β`
-with `w⁻¹ β` negative (§0.10). Tau Ceti has it as `RootPairing.latticeDotAction`. -/
+with `w⁻¹ β` negative (§0.10). Later versions of Tau Ceti than the pinned one have it as
+`RootPairing.latticeDotAction`, which then replaces this definition. -/
 noncomputable def latticeDotAction (w : P.weylGroup) (x : M) : M :=
   w • x - ∑ i ∈ inversionsFinset P b w⁻¹, P.root i
 
@@ -808,7 +811,7 @@ theorem vanishesExactlyOn_canonicalSectionPow (d : ℕ) :
 
 end VanishingOrder
 
-section P1Fibration
+section ProjectiveLineFibration
 
 open AlgebraicGeometry TauCeti.AlgebraicGeometry MonoidalCategory
 open TauCeti.AlgebraicGeometry.ProjectiveBundles
@@ -817,7 +820,7 @@ variable {X Y : Scheme.{u}} (p : X ⟶ Y)
 
 /-- A flat cover of `Y` on which `p` becomes the projective bundle of a bundle of rank two (§1.1).
 -/
-structure P1Trivialization where
+structure ProjectiveLineTrivialization where
   /-- The index type of the cover. -/
   ι : Type u
   /-- The members of the cover. -/
@@ -834,23 +837,24 @@ structure P1Trivialization where
     IsPullback (total i) (projectiveBundle.projection (base i) (bundle i).obj.obj) p (map i)
 
 /-- A `ℙ¹`-fibration (§1.1). -/
-class IsP1Fibration : Prop extends QuasiCompact p, QuasiSeparated p where
-  nonempty_trivialization : Nonempty (P1Trivialization p)
+class IsProjectiveLineFibration : Prop extends QuasiCompact p, QuasiSeparated p where
+  nonempty_trivialization : Nonempty (ProjectiveLineTrivialization p)
 
 /-- `L` has fiber degree `d`: on some flat cover that trivializes `p` it becomes `𝒪(d)` (§1.1). -/
 def HasFiberDegree (L : X.Modules) (d : ℤ) : Prop :=
-  ∃ t : P1Trivialization p, ∀ i, Nonempty ((Scheme.Modules.pullback (t.total i)).obj L ≅
+  ∃ t : ProjectiveLineTrivialization p, ∀ i, Nonempty ((Scheme.Modules.pullback (t.total i)).obj L ≅
     (projectiveBundle.twistingSheaf (t.base i) (t.bundle i).obj.obj d).obj)
 
 variable {p} in
 /-- A trivialization is enough for a `ℙ¹`-fibration (§1.1). Quasi-compactness and
 quasi-separatedness descend from the cover. -/
-theorem IsP1Fibration.of_trivialization (t : P1Trivialization p) : IsP1Fibration p := by
+theorem IsProjectiveLineFibration.of_trivialization (t : ProjectiveLineTrivialization p) :
+    IsProjectiveLineFibration p := by
   sorry
 
 /-- The trivialization of a projective bundle by the identity cover (§1.1). -/
 noncomputable def projectiveBundleTrivialization (W : FiniteLocallyFreeSheaf.FixedRank Y 2) :
-    P1Trivialization (projectiveBundle.projection Y W.obj.obj) where
+    ProjectiveLineTrivialization (projectiveBundle.projection Y W.obj.obj) where
   ι := PUnit
   base _ := Y
   map _ := 𝟙 Y
@@ -864,8 +868,8 @@ noncomputable def projectiveBundleTrivialization (W : FiniteLocallyFreeSheaf.Fix
   isPullback _ := .of_horiz_isIso ⟨by simp⟩
 
 /-- The projective bundle of a bundle of rank two is a `ℙ¹`-fibration (§1.1). -/
-instance isP1Fibration_projection (W : FiniteLocallyFreeSheaf.FixedRank Y 2) :
-    IsP1Fibration (projectiveBundle.projection Y W.obj.obj) where
+instance isProjectiveLineFibration_projection (W : FiniteLocallyFreeSheaf.FixedRank Y 2) :
+    IsProjectiveLineFibration (projectiveBundle.projection Y W.obj.obj) where
   nonempty_trivialization := ⟨projectiveBundleTrivialization W⟩
 
 /-- On a projective bundle, `𝒪(d)` has fiber degree `d` (§1.1). -/
@@ -889,8 +893,8 @@ section BaseChange
 variable {p} {X' Y' : Scheme.{u}} {p' : X' ⟶ Y'} {a : X' ⟶ X} {c : Y' ⟶ Y}
 
 /-- `ℙ¹`-fibrations are stable under base change (§1.1). -/
-theorem IsP1Fibration.of_isPullback (h : IsPullback a p' p c) [IsP1Fibration p] :
-    IsP1Fibration p' := by
+theorem IsProjectiveLineFibration.of_isPullback (h : IsPullback a p' p c)
+    [IsProjectiveLineFibration p] : IsProjectiveLineFibration p' := by
   sorry
 
 /-- Fiber degrees are stable under base change (§1.1). -/
@@ -901,19 +905,19 @@ theorem HasFiberDegree.of_isPullback (h : IsPullback a p' p c) {L : X.Modules} {
 
 end BaseChange
 
-variable [IsP1Fibration p]
+variable [IsProjectiveLineFibration p]
 
 /-- A `ℙ¹`-fibration is proper (§1.1). -/
-theorem isProper_of_isP1Fibration : IsProper p := by
+theorem isProper_of_isProjectiveLineFibration : IsProper p := by
   sorry
 
-instance : IsProper p := isProper_of_isP1Fibration p
+instance : IsProper p := isProper_of_isProjectiveLineFibration p
 
 /-- A `ℙ¹`-fibration is smooth of relative dimension one (§1.1). -/
-theorem smoothOfRelativeDimension_of_isP1Fibration : SmoothOfRelativeDimension 1 p := by
+theorem smoothOfRelativeDimension_of_isProjectiveLineFibration : SmoothOfRelativeDimension 1 p := by
   sorry
 
-instance : SmoothOfRelativeDimension 1 p := smoothOfRelativeDimension_of_isP1Fibration p
+instance : SmoothOfRelativeDimension 1 p := smoothOfRelativeDimension_of_isProjectiveLineFibration p
 
 /-- `ω` has fiber degree `-2` (§1.1). -/
 theorem hasFiberDegree_canonicalModule : HasFiberDegree p (canonicalModule p) (-2) := by
@@ -1063,7 +1067,7 @@ end Kernel
 section Theta
 
 variable (p) in
-omit [IsP1Fibration p] in
+omit [IsProjectiveLineFibration p] in
 /-- The ideal of the diagonal is the ideal of an effective Cartier divisor (§0.4). A `ℙ¹`-fibration
 satisfies the hypotheses on `p` by §1.1. -/
 theorem isEffectiveCartier_ker_diagonal [IsSeparated p] [SmoothOfRelativeDimension 1 p] :
@@ -1142,7 +1146,7 @@ theorem HasFiberDegree.higherDirectImage_comp_reflection {d : ℕ} (h : HasFiber
       (L ⊗ TauCeti.tensorPow (canonicalModule p) (d + 1))) := by
   sorry
 
-end P1Fibration
+end ProjectiveLineFibration
 
 section ProjectiveBundle
 
@@ -1153,7 +1157,8 @@ open TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle
 variable {Y : Scheme.{u}}
 
 /-- Multiplication `𝒪(m) ⊗ 𝒪(n) ≅ 𝒪(k)` for `m + n = k` on a projective bundle (§1.6). For
-`k = m + n` Tau Ceti has it as `projectiveBundle.twistingSheafTensorProductIso`. -/
+`k = m + n` later versions of Tau Ceti than the pinned one have it as
+`projectiveBundle.twistingSheafTensorProductIso`. -/
 noncomputable def twistingSheafMulIso (W : Y.Modules) [W.IsQuasicoherent] {m n k : ℤ}
     (h : m + n = k) :
     (twistingSheaf Y W m).obj ⊗ (twistingSheaf Y W n).obj ≅ (twistingSheaf Y W k).obj :=
@@ -1164,8 +1169,8 @@ noncomputable def twistingSheafMulIso (W : Y.Modules) [W.IsQuasicoherent] {m n k
         (isGeneratedInDegreeOne_gradedSymmetricAlgebra ⟨W, inferInstance⟩) U hU)) ≪≫
     eqToIso (by rw [h]; rfl)
 
-/-- The canonical map `Sym^d W ⟶ π_* 𝒪(d)` (§1.6). Tau Ceti has the isomorphism as
-`projectiveBundle.symmetricPowerIsoPushforwardTwistingSheaf`. -/
+/-- The canonical map `Sym^d W ⟶ π_* 𝒪(d)` (§1.6). Later versions of Tau Ceti than the pinned one
+have the isomorphism as `projectiveBundle.symmetricPowerIsoPushforwardTwistingSheaf`. -/
 noncomputable def symmetricPowerToPushforward (W : FiniteLocallyFreeSheaf Y) (d : ℕ) :
     ((FiniteLocallyFreeSheaf.symmetricPower Y d).obj W).obj ⟶
       (Scheme.Modules.pushforward (projection Y W.obj)).obj (twistingSheaf Y W.obj d).obj :=
@@ -1281,8 +1286,8 @@ def HasWeight (χ : GroupLike R (CommHopfAlgCat.quotient H P.borel))
   torusRestriction P χ.val = MonoidAlgebra.single (Multiplicative.ofAdd x) 1
 
 /-- Every character of the torus extends uniquely to a character of the Borel subgroup (§0.9). For
-the parabolic subgroup of a cocharacter this is Tau Ceti's
-`BialgHom.parabolicCharacterEquivLevi`. -/
+the parabolic subgroup of a cocharacter this is `BialgHom.parabolicCharacterEquivLevi`, in later
+versions of Tau Ceti than the pinned one. -/
 theorem existsUnique_hasWeight (x : ULift.{u} (Fin r) →₀ ℤ) :
     ∃! χ : GroupLike R (CommHopfAlgCat.quotient H P.borel), HasWeight P χ x := by
   sorry
@@ -1315,13 +1320,13 @@ include hb
 /-- The projection `G/B⁻ ⟶ G/P_α` is a `ℙ¹`-fibration (§3.2 for `𝒫 = G`). The subgroup `P_α` is
 given by an ideal `J`: it is smooth, contains `B⁻`, and has the simple root `α` as its only root
 besides those of `B⁻`. -/
-theorem isP1Fibration_fppfHomogeneousQuotientSchemeMap {i : ι} (hi : i ∈ b.support)
+theorem isProjectiveLineFibration_fppfHomogeneousQuotientSchemeMap {i : ι} (hi : i ∈ b.support)
     {J : HopfIdeal R H} (hJ : J ≤ P.borel) (hJs : Algebra.Smooth R (CommHopfAlgCat.quotient H J))
     (hJi : ∀ x, P.torus.IsPositiveRoot J x ↔ P.torus.IsPositiveRoot P.borel x ∨ x = Φ.root i)
     {X Y : Over (Spec (CommRingCat.of R))}
     (eX : fppfHomogeneousQuotient H P.borel ≅ CommAlgCat.pointsSheaf X)
     (eY : fppfHomogeneousQuotient H J ≅ CommAlgCat.pointsSheaf Y) :
-    IsP1Fibration (fppfHomogeneousQuotientSchemeMap H hJ eX eY).left := by
+    IsProjectiveLineFibration (fppfHomogeneousQuotientSchemeMap H hJ eX eY).left := by
   sorry
 
 end SplitReductive

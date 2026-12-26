@@ -442,7 +442,7 @@ Proposition 1.16 and Theorem 1.18, over a principal ideal domain.
 `TauCeti.ComoduleCat.instEnoughInjectivesOfFlat`, `TauCeti.ComoduleCat.retractCofreeOfInjective`,
 `TauCeti.Comodule.inducedBaseChangeEquiv`, `TauCeti.Comodule.tensorInducedIso`,
 `CoalgHom.inducedTransHom`, `CoalgHom.preservesInjectiveObjects_inducedFunctor`, and
-`CategoryTheory.Adjunction.rightDerivedTensorIdentity`, which is the tensor identity for `M` finitely
+`CategoryTheory.Adjunction.rightDerivedTensorIdentityIso`, which is the tensor identity for `M` finitely
 generated and projective.
 
 **Checks.**
@@ -481,16 +481,18 @@ The statement on characters is Tau Ceti's equivalence between the characters of 
 `P` and for `B⁻`. It holds over every ring, also with nilpotent elements, because a character of `P_G(ν)` is
 unchanged by conjugation by `ν(t)`, and so by its limit.
 
+For the subgroups of a cocharacter Tau Ceti also has that `U` is normal
+(`BialgHom.isNormal_unipotentDefiningHopfIdeal_map_parabolic`), smooth over a Noetherian ring
+(`BialgHom.smoothCommHopfAlgProperty_quotient_unipotentDefiningHopfIdeal`) and, over a field, connected and
+unipotent (`BialgHom.isUnipotentRadicalCandidate_unipotentDefiningHopfIdeal_map_parabolic`). So the first item
+asks for `P = P_G(ν)`.
+
 *Source:* Conrad, *Reductive group schemes*, Theorem 4.1.7, Proposition 5.2.3 and Proposition 5.4.5.
 
 *Needs:* §0.8; SchubertGeometry §1.0; ReductiveGroups §§7.3, 9D.4 and 9D.5; Tau Ceti
 `TauCeti.Cocharacter.parabolicDefiningHopfIdeal`, `TauCeti.Cocharacter.leviDefiningHopfIdeal`,
 `BialgHom.unipotentDefiningHopfIdeal`, `BialgHom.parabolicCoordinateAlgEquiv`,
-`BialgHom.parabolicCharacterEquivLevi`. For the subgroups of a cocharacter Tau Ceti also has that `U` is normal
-(`BialgHom.isNormal_unipotentDefiningHopfIdeal_map_parabolic`), smooth over a Noetherian ring
-(`BialgHom.smoothCommHopfAlgProperty_quotient_unipotentDefiningHopfIdeal`) and, over a field, connected and
-unipotent (`BialgHom.isUnipotentRadicalCandidate_unipotentDefiningHopfIdeal_map_parabolic`). So the first item
-asks for `P = P_G(ν)`.
+`BialgHom.parabolicCharacterEquivLevi`.
 
 **Checks.**
 
@@ -639,8 +641,11 @@ degree of `ω` and the model `ℙ(p_*L)` for `L` of degree one; no. 2 for the ra
 fiber criterion, which compares the covers of two line bundles, is added here.
 
 *Needs:* §0.1; SchemeKTheoryOperations §5.3; StableReduction §0.1; SchemeAndStackFoundations §§0.11,
-1.1 and 2.6; Tau Ceti `symmetricPowerIsoPushforwardTwistingSheaf`, for `π_*𝒪(d) ≅ Sym^d W`, and
-`isZero_higherDirectImage_projection_of_rank_le`, for `q ≥ 2` on the cover, and
+1.1 and 2.6; Tau Ceti
+`TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle.symmetricPowerIsoPushforwardTwistingSheaf`,
+for `π_*𝒪(d) ≅ Sym^d W`,
+`TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle.isZero_higherDirectImage_projection_of_rank_le`,
+for `q ≥ 2` on the cover, and
 `TauCeti.AlgebraicGeometry.projectiveLine.exists_mem_pullback_mk_eq_pullback_twistingSheafClass`, for the criterion.
 
 **Checks.**
@@ -660,13 +665,17 @@ Prove:
   `𝒪_X → R¹pr_{2*}ω_{pr₂} ≅ p^*R¹p_*ω` is an isomorphism, since `ω_{pr₂}(δ)` has fiber degree `−1`.
 - By §1.1, `R¹p_*ω` is a line bundle. Applying `p_*` to the isomorphism gives `𝒪_Y ≅ R¹p_*ω`. Its
   inverse is the *trace* `tr_p : R¹p_*ω ≅ 𝒪_Y`.
-- `tr_p` is natural. On `ℙ¹_R` it is, up to a universal sign to be determined and recorded, Tau Ceti's
-  `cohomologyOneDifferentialsLinearEquiv`.
+- `tr_p` is natural. On `ℙ¹_R` let `τ_R : H¹(ℙ¹_R, ω) ≅ R` be Tau Ceti's
+  `TauCeti.AlgebraicGeometry.projectiveLine.cohomologyOneDifferentialsLinearEquiv`. There is a sign
+  `ε ∈ {1, −1}`, the same for every ring `R`, such that `tr_p = ε τ_R` on global sections. Determine `ε`:
+  `τ_R` is `1` on the Mayer–Vietoris class of `dz/z`, for `z = X₁/X₀` and the cover by `D(X₀)` and `D(X₁)`.
+  This class and `tr_p` commute with base change, and the units of `ℤ` are `±1`, so it is enough to compute
+  `tr_p` of the class over `ℤ`.
 
 *Needs:* §§0.4 and 1.1; Tau Ceti
 `TauCeti.AlgebraicGeometry.projectiveLine.cohomologyOneDifferentialsLinearEquiv`, which
-`cohomologyOneDifferentialsLinearEquiv_eq_relativeDifferentialsResidueTrace` compares with the trace by
-residues over a field.
+`TauCeti.AlgebraicGeometry.projectiveLine.cohomologyOneDifferentialsLinearEquiv_eq_relativeDifferentialsResidueTrace`
+compares with the trace by residues over a field.
 
 **Checks.**
 
@@ -1283,8 +1292,8 @@ over `ℤ`. The argument is from Andersen's proof of the strong linkage principl
 5.5 and the first step of the induction for Theorem 5.1. Andersen and Kulkarni, Lemma 3.6 and (3.3)–(3.5),
 describe `θ` and its cokernel `C` over `ℤ`.
 
-*Needs:* §§0.11, 1.3–1.5, 2.5–2.6, 3.2 and 4.1–4.2; SchubertGeometry §§5.5–5.6; ReductiveGroups §§1.1 and
-10B.
+*Needs:* §§0.8, 0.9, 0.11, 1.3–1.5, 2.5–2.6, 3.2 and 4.1–4.2; SchubertGeometry §§5.5–5.6; ReductiveGroups
+§§1.1 and 10B.
 
 **Checks.**
 
@@ -1342,7 +1351,7 @@ Let `λ` be dominant for `L`. Prove:
 *Source:* Weyman, Theorem 4.1.8, for flag bundles of a vector bundle in characteristic zero, by the same
 argument.
 
-*Needs:* §§0.2, 0.6, 4.2–4.5 and 5.1; ReductiveGroups §§6.2 and 10B.
+*Needs:* §§0.2, 0.6, 0.9, 3.1, 4.2–4.5 and 5.1; ReductiveGroups §§6.2 and 10B.
 
 **Checks.**
 
@@ -1752,7 +1761,7 @@ coefficients.
 - Right derived functors: acyclic objects, `CategoryTheory.Functor.rightDerivedObjIsoOfAcyclicResolution`,
   `CategoryTheory.Functor.rightDerivedCompObjIsoOfRightAcyclic`,
   `CategoryTheory.Functor.rightDerivedPrecompIsoOfAdapted`,
-  `CategoryTheory.Adjunction.rightDerivedTensorIdentity`, and the connecting maps
+  `CategoryTheory.Adjunction.rightDerivedTensorIdentityIso`, and the connecting maps
   `CategoryTheory.Functor.rightDerivedδ`.
 - Base change for complexes: `HomologicalComplex.homologyBaseChange_bijective_of_flat_quotient`.
 - Comodules: `TauCeti.ComoduleCat` with `inducedFunctor` and `inducedAdjunction`, enough injectives for flat
@@ -1783,6 +1792,40 @@ coefficients.
 - Associated modules for an affine torsor over an affine base:
   `TauCeti.ComoduleAlgebra.baseChangeContractedProductEquiv` and
   `TauCeti.ComoduleAlgebra.exact_contractedProductMap`.
+
+*Versions.* The Tau Ceti names in this README were checked at commit `c7483bbfab1e` of its main branch. The
+following are not yet in `f98bd9c3c208`, the commit that this repository pins. `Suggested.lean` compiles at the
+pin and uses none of them.
+
+- In `AlgebraicGeometry.Scheme`: `IdealSheafData.dualSheafSection` and
+  `Modules.isFiniteLocallyFree_iff_forall_pullback_of_mem_fpqcTopology`.
+- In `BialgHom`: `isUnipotentRadicalCandidate_unipotentDefiningHopfIdeal_map_parabolic`,
+  `lTensor_coact_eq_tmul_one_of_forall_pairing_le` and `parabolicCharacterEquivLevi`.
+- In `CategoryTheory`: `Adjunction.rightDerivedTensorIdentityIso`,
+  `CommSq.higherDirectImageBaseChange_horiz_comp`,
+  `CommSq.isIso_higherDirectImageBaseChange_app_horiz_comp_iff_of_flat`, `Functor.rightAcyclic`,
+  `Functor.rightDerivedCompObjIsoOfRightAcyclic`, `Functor.rightDerivedObjIsoOfAcyclicResolution`,
+  `Functor.rightDerivedPrecompIsoOfAdapted` and `ShortComplex.ShortExact.rightAcyclic_X₃`.
+- In `CoalgHom`: `preservesInjectiveObjects_inducedFunctor`.
+- In `CommHopfAlgCat`: `isTorsor_representedQuotientProjection`.
+- In `Module.Basis`: `cohomologyTopBasis_repr_cohomologyMul` and `cohomologyTopTrace`.
+- In `RootPairing`: `eq_one_of_latticeDotAction_mem_dominantChamber`,
+  `exists_latticeDotAction_mem_dominantChamber_or`, `latticeDotAction`, `latticeDotAction_ofIdx_eq_self_iff` and
+  `two_smul_latticeDotAction_add`.
+- In `TauCeti.AlgebraicGeometry.ProjectiveBundles.projectiveBundle`:
+  `isZero_higherDirectImage_projection_of_rank_le`, `symmetricPowerIsoPushforwardTwistingSheaf` and
+  `twistingSheafTensorProductIso`.
+- In `TauCeti.AlgebraicGeometry.projectiveLine`:
+  `cohomologyOneDifferentialsLinearEquiv_eq_relativeDifferentialsResidueTrace` and
+  `exists_mem_pullback_mk_eq_pullback_twistingSheafClass`.
+- In `TauCeti`: `Comodule.inducedBaseChangeEquiv`, `Comodule.quasiIso_toCobarResolution`,
+  `Comodule.tensorInducedIso`, `ComoduleAlgebra.baseChangeContractedProductEquiv`,
+  `ComoduleAlgebra.exact_contractedProductMap`, `ComoduleCat.instEnoughInjectivesOfFlat`,
+  `ComoduleCat.retractCofreeOfInjective`,
+  `DescentDatum.exists_baseChange_hom_isIso_and_isRelativelyAmple_invertibleSheaf_of_isRelativelyAmple`,
+  `SchemeAction.Linearization`, `SchemeAction.LinearizedModules`,
+  `SpecialLinear.dualBinaryFormsHom_bijective_iff`, `SpecialLinear.tensorMap_subtype_binaryFormsInvariantTensor`
+  and `binaryFormDualEquiv`.
 
 ### From AutomorphicBundles
 

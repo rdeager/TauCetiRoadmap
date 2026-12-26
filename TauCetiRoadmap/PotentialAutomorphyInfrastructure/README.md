@@ -415,7 +415,7 @@ The rank-one and rank-two coefficient rows fix the conjugate reversal. The ident
 
 ### Dependencies
 
-Mathlib retracts and derived categories; ALS.1/ALS.3/ALS.4; SR.1.4 and SR.2.1; Tau Ceti ReductiveGroups L7 and L9 and IHG §6.4 for the integral dual Weyl modules; HodgeTateAndCanonicalSubgroups §§2–4, PerfectoidShimuraVarieties Layers 1–3, TorsionCohomologyInfrastructure Layers 2–4 and IgusaVarietiesAndTorsionConcentration IG.5.1, IG.6.6a–IG.6.6b, IG.7.4, IG.7.6 and IG.7.14, through the arithmetic comparisons of §§0.7a–0.7b and 0.13.
+Mathlib retracts and derived categories; ALS.1/ALS.3/ALS.4; SR.1.4 and SR.2.1; Tau Ceti ReductiveGroups L7 and L9, IHG §6.4 and HomogeneousBorelWeilBott §§4.5 and 7.1–7.2 for the integral dual Weyl modules; HodgeTateAndCanonicalSubgroups §§2–4, PerfectoidShimuraVarieties Layers 1–3, TorsionCohomologyInfrastructure Layers 2–4 and IgusaVarietiesAndTorsionConcentration IG.5.1, IG.6.6a–IG.6.6b, IG.7.4, IG.7.6 and IG.7.14, through the arithmetic comparisons of §§0.7a–0.7b and 0.13.
 
 ## Layer 1: Fontaine–Laffaille compatibility
 
